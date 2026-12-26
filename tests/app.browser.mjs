@@ -183,7 +183,7 @@ test("Responsive frames and both themes have no horizontal overflow or layout mo
       "/groups",
     ]) {
       await page.goto(route, { waitUntil: "domcontentloaded" });
-      await expect(page.locator("#main h1")).toBeVisible();
+      await expect(page.locator("#main h1:visible")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       expect(
         await page.evaluate(() => {

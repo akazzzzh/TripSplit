@@ -1969,7 +1969,7 @@ document.addEventListener("click", (e) => {
 
 setInterval(() => {
   const now = new Date();
-  for (const element of document.querySelectorAll(".greeting-datetime")) {
+  for (const element of document.querySelectorAll(".greeting-datetime, .mobile-datetime")) {
     element.textContent = formatGreetingTime(now);
     element.dateTime = now.toISOString();
   }

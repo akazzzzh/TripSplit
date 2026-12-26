@@ -7,6 +7,9 @@
       ],
   );
 const paths = {
+  "add-square": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M12 8v8M8 12h8",
+  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2",
+  menu: "M4 6h16M4 12h16M4 18h16",
   calendar: "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4",
   home: "M3 10 12 3l9 7v11h-6v-7H9v7H3z",
   groups:
