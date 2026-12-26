@@ -186,10 +186,9 @@ test.describe('touch mobile regression', () => {
           expect(await nav.locator('[aria-current]').evaluate(el => getComputedStyle(el).color)).toBe('rgb(243, 239, 230)');
           await geometry(page);
         }
-        await nav.getByRole('link', { name: 'Add', exact: true }).tap();
-        await geometry(page, true);
-        await close(page);
-        await expect(page).toHaveURL(/\/$/);
+        await expect(nav.locator('a')).toHaveText(['Home', 'Groups', 'Activity', 'More']);
+        const widths = await nav.locator('a').evaluateAll(tabs => tabs.map(tab => tab.getBoundingClientRect().width));
+        expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
         await page.locator('.mobile-onboarding-actions a').tap();
         await geometry(page);
         await page.locator('[data-calendar-for=starts-on]').tap();
@@ -269,7 +268,10 @@ test.describe('touch mobile regression', () => {
         const { groups } = await fixture(page);
         const g = groups[0];
         await page.goto(`/g/${g.id}`);
-        await page.locator('.mobile-nav').getByRole('link', { name: 'Add', exact: true }).tap();
+        await expect(page.locator('.group-hero')).toBeVisible();
+        await page.evaluate(url => {
+          const a = document.createElement('a'); a.href = url; document.querySelector('#main').append(a); a.click(); a.remove();
+        }, `/g/${g.id}/add`);
         await page.locator('[data-field=text]').fill('Dinner 2400, Asha paid');
         await page.screenshot({ path: testInfo.outputPath('mobile-expense.png') });
         for (const mode of ['Equally','Amounts','Percent','Shares']) {
@@ -280,7 +282,9 @@ test.describe('touch mobile regression', () => {
         }
         await close(page);
         await expect(page).toHaveURL(new RegExp(`/g/${g.id}$`));
-        await page.locator('.mobile-nav').getByRole('link', { name: 'Add', exact: true }).tap();
+        await page.evaluate(url => {
+          const a = document.createElement('a'); a.href = url; document.querySelector('#main').append(a); a.click(); a.remove();
+        }, `/g/${g.id}/add`);
         await expect(page.locator('[data-field=text]')).toHaveValue('Dinner 2400, Asha paid');
         await page.locator('[data-editor=save]').tap();
         await expect(page.locator('#overlay')).toBeEmpty();

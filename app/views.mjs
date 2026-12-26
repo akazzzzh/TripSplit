@@ -192,13 +192,12 @@ export function groupCards(groups, theme, selection = null) {
 }
 // Hidden mobile surfaces leave the original desktop hierarchy intact.
 function mobileAppHeader() {
-  return `<header class="mobile-app-header"><a class="mobile-brand" href="/" aria-label="TripSplit home">${icon("sun")}<span>TripSplit</span></a><div class="mobile-utilities"><a href="/search" aria-label="Search" class="icon-btn">${icon("search")}</a><a href="/activity" aria-label="Notifications and activity" class="icon-btn">${icon("activity")}</a></div></header>`;
+  return `<header class="mobile-app-header"><a class="mobile-brand" href="/" aria-label="TripSplit home"><span>TripSplit</span></a><div class="mobile-utilities"><a href="/search" aria-label="Search" class="icon-btn">${icon("search")}</a><a href="/activity" aria-label="Notifications and activity" class="icon-btn">${icon("activity")}</a></div></header>`;
 }
 function mobileNavigation(g, pathname) {
   return `<nav class="mobile-nav" aria-label="Mobile navigation">${[
     ["home", "Home", "/", pathname === "/"],
-    ["groups", "Groups", "/groups", pathname.startsWith("/groups") || !!g && !pathname.endsWith("/add")],
-    ["add-square", "Add", g ? "/g/" + g.id + "/add" : "/add", pathname.endsWith("/add")],
+    ["groups", "Groups", "/groups", pathname.startsWith("/groups") || !!g],
     ["clock", "Activity", "/activity", pathname === "/activity"],
     ["menu", "More", "/settings", pathname === "/settings"],
   ].map(([i, label, href, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${active ? 'aria-current="page"' : ""}>${icon(i)}<span>${label}</span></a>`).join("")}</nav>`;

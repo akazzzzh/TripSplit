@@ -23,7 +23,7 @@ async function prepare(page, populated) {
 
 async function noOverflow(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(page.locator('.mobile-nav a')).toHaveCount(5);
+  await expect(page.locator('.mobile-nav a')).toHaveText(['Home', 'Groups', 'Activity', 'More']);
   expect(await page.locator('.mobile-nav').evaluate(el => Math.round(el.getBoundingClientRect().height))).toBe(64);
 }
 
@@ -33,6 +33,9 @@ for (const width of [390, 412, 768]) {
     await prepare(page, false);
     await page.goto('/');
     await expect(page.locator('.mobile-app-header')).toBeVisible();
+    await expect(page.locator('.mobile-brand')).toHaveText('TripSplit');
+    await expect(page.locator('.mobile-brand svg')).toHaveCount(0);
+    expect((await page.locator('.mobile-brand').boundingBox()).x).toBe(16);
     await expect(page.locator('.sidebar')).toBeHidden();
     await expect(page.locator('.mobile-onboarding h1')).toHaveText('Create your first group');
     const card = await page.locator('.mobile-onboarding').boundingBox();
@@ -55,9 +58,6 @@ for (const width of [390, 412, 768]) {
       await expect(page.locator('.mobile-nav [aria-current="page"]')).toHaveText(label);
       await noOverflow(page);
     }
-    await page.locator('.mobile-nav').getByRole('link', { name: 'Add', exact: true }).click();
-    await expect(page.getByRole('dialog')).toContainText('Add an expense');
-    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await page.locator('.mobile-utilities a[aria-label="Search"]').click();
     await expect(page.getByRole('dialog')).toContainText('Search');
     await page.getByRole('button', { name: 'Close', exact: true }).click();
@@ -68,7 +68,7 @@ for (const width of [390, 412, 768]) {
     await expect(page.locator('.mobile-home .group-card').first()).toBeVisible();
   });
 
-  test(`mobile group filters and contextual Add at ${width}px`, async ({ page }) => {
+  test(`mobile group filters and expense flow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     const groups = await prepare(page, true);
     await page.goto('/');
@@ -87,7 +87,7 @@ for (const width of [390, 412, 768]) {
     await page.locator('.mobile-home .group-card').first().click();
     await expect(page.locator('.mobile-nav [aria-current]')).toHaveText('Groups');
     await noOverflow(page);
-    await page.locator('.mobile-nav').getByRole('link', { name: 'Add', exact: true }).click();
+    await page.goto(new URL(page.url()).pathname + '/add');
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page).toHaveURL(/\/g\/[^/]+\/add$/);
   });

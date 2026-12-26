@@ -29,7 +29,7 @@ for (const width of [769, 1280, 1440]) {
     for (const baseline of [true, false]) {
       const context = await browser.newContext({ viewport: { width, height: 1000 }, serviceWorkers: 'block' });
       await context.route('**/api/**', route => route.fulfill({ json: { groups } }));
-      if (baseline) for (const file of ['app/app.mjs', 'app/panels.mjs', 'app/styles.css']) {
+      if (baseline) for (const file of ['app/app.mjs', 'app/panels.mjs', 'app/styles.css', 'app/views.mjs']) {
         const body = execFileSync('git', ['show', `HEAD:${file}`]);
         await context.route(new RegExp(`/${file.replaceAll('.', '\\.')}([?].*)?$`), route => route.fulfill({ body, contentType: file.endsWith('.css') ? 'text/css' : 'text/javascript' }));
       }
