@@ -272,7 +272,9 @@ test.describe('touch mobile regression', () => {
         await page.evaluate(url => {
           const a = document.createElement('a'); a.href = url; document.querySelector('#main').append(a); a.click(); a.remove();
         }, `/g/${g.id}/add`);
-        await page.locator('[data-field=text]').fill('Dinner 2400, Asha paid');
+        await page.locator('#expense-name').fill('Dinner');
+        await page.locator('#expense-amount').fill('2400');
+        await page.locator('#payer').selectOption('Asha');
         await page.screenshot({ path: testInfo.outputPath('mobile-expense.png') });
         for (const mode of ['Equally','Amounts','Percent','Shares']) {
           await page.getByRole('button', { name: mode, exact: true }).tap();
@@ -285,7 +287,8 @@ test.describe('touch mobile regression', () => {
         await page.evaluate(url => {
           const a = document.createElement('a'); a.href = url; document.querySelector('#main').append(a); a.click(); a.remove();
         }, `/g/${g.id}/add`);
-        await expect(page.locator('[data-field=text]')).toHaveValue('Dinner 2400, Asha paid');
+        await expect(page.locator('#expense-name')).toHaveValue('Dinner');
+        await expect(page.locator('#expense-amount')).toHaveValue('2400');
         await page.locator('[data-editor=save]').tap();
         await expect(page.locator('#overlay')).toBeEmpty();
         await expect(page).toHaveURL(new RegExp(`/g/${g.id}$`));

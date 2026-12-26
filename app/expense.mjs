@@ -111,15 +111,40 @@ export class ExpenseEditor {
             ? Object.fromEntries(included.map((n) => [n, "1"]))
             : {};
   }
+  mobileEntry() {
+    return globalThis.matchMedia?.("(max-width: 768px)").matches || false;
+  }
+  prepareMobileEntry() {
+    if (!this.mobileEntry() || this.state.entryName !== undefined) return;
+    const parsed = parseExpense(this.state.text, { ...this.group, lastCurrency: this.state.manual.currency || this.group.lastCurrency });
+    this.state.entryName = this.expense?.title || parsed.title || "";
+    this.state.entryAmount = this.expense ? decimal(this.expense.amount, this.expense.currency) : parsed.amount ? decimal(parsed.amount, this.state.manual.currency || parsed.currency) : "";
+    this.state.manual.currency ||= this.expense?.currency || parsed.currency;
+    this.state.manual.payer ||= parsed.payer;
+    this.state.manual.category ||= this.expense?.category || parsed.category;
+    this.state.manual.off ||= {};
+    for (const name of parsed.excluded) this.state.manual.off[name] ??= true;
+  }
   compute() {
+    this.prepareMobileEntry();
     const s = this.state,
-      p = parseExpense(s.text, this.group);
+      structured = this.mobileEntry() || s.entryName !== undefined && s.text === `${s.entryName} ${s.entryAmount}`,
+      p = structured ? {
+        title: s.entryName.trim(), amount: 0,
+        currency: s.manual.currency || this.group.lastCurrency || this.group.currency,
+        payer: s.manual.payer || this.group.lastPayer || this.group.myName || "You",
+        category: s.manual.category || this.expense?.category || "Other", excluded: [], error: "",
+      } : parseExpense(s.text, this.group);
     Object.assign(
       p,
       Object.fromEntries(Object.entries(s.manual).filter(([k]) => k !== "off")),
     );
     if (s.manual.payer && p.error.startsWith("Which ")) p.error = "";
-    if (s.manual.currency) {
+    if (structured) {
+      try { p.amount = s.entryAmount.trim() ? parseUnits(s.entryAmount, p.currency) : 0; }
+      catch (error) { p.error = error.message; }
+      if (!p.title) p.error = "Add an expense name.";
+    } else if (s.manual.currency) {
       try {
         const n = s.text.replace(/,(?=\d)/g, "").match(/\d+(?:\.\d+)?/);
         p.amount = n ? parseUnits(n[0], p.currency) : 0;
@@ -250,7 +275,12 @@ export class ExpenseEditor {
       const t = e.target,
         key = t.dataset.field;
       if (key) {
-        if (key === "text") {
+        if (key === "entryName" || key === "entryAmount") {
+          this.state[key] = t.value;
+          this.state.text = `${this.state.entryName} ${this.state.entryAmount}`;
+        } else if (key === "text") {
+          delete this.state.entryName;
+          delete this.state.entryAmount;
           this.state.text = t.value;
           if (!t.value) {
             this.state.manual = {};
@@ -329,7 +359,12 @@ export class ExpenseEditor {
       }
     });
     host.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && e.target.matches("[data-field=text]")) {
+      if (this.mobileEntry() && e.key === "Enter" && e.target.matches("[data-field=entryName]")) {
+        e.preventDefault();
+        host.querySelector("[data-field=entryAmount]")?.focus();
+        return;
+      }
+      if (e.key === "Enter" && e.target.matches("[data-field=text],[data-field=entryAmount]")) {
         e.preventDefault();
         try {
           this.save();
@@ -338,7 +373,7 @@ export class ExpenseEditor {
         }
       }
     });
-    setTimeout(() => host.querySelector("[data-field=text]")?.focus(), 80);
+    setTimeout(() => host.querySelector(this.mobileEntry() ? "[data-field=entryName]" : "[data-field=text]")?.focus(), 80);
   }
   update() {
     const scrollTop = this.host.querySelector(".panel-body")?.scrollTop || 0;
@@ -386,7 +421,7 @@ export class ExpenseEditor {
           ? (c.effect < 0 ? "You owe " : "You lend ") +
             format(Math.abs(c.effect), this.group.currency)
           : c.error;
-    this.host.innerHTML = `<section class="panel expense-panel" role="dialog" aria-modal="true" aria-labelledby="expense-heading"><header class="panel-head"><h2 id="expense-heading">${esc(title)}</h2><button class="icon-btn" data-editor="close" aria-label="Close">${icon("close")}</button></header><div class="panel-body stack"><label><span class="muted" style="position:absolute;clip-path:inset(50%)">Describe the expense</span><input class="expense-line" data-field="text" autocomplete="off" placeholder="" value="${esc(s.text)}"></label><div class="row between"><div class="expense-big"><span class="symbol">${esc(currencies[p.currency].symbol)}</span>${esc(format(p.amount, p.currency).replace(currencies[p.currency].symbol, ""))}</div><div class="muted" style="text-align:right">${p.currency === this.group.currency ? "In " + p.currency : c.valid ? format(c.settled, this.group.currency) : "Enter a rate"}<br>${esc(p.category)}</div></div><div class="expense-meta"><div><label for="payer">Paid by</label><select id="payer" data-manual="payer">${this.group.members.map((m) => `<option ${m.name === p.payer ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></div><div><label for="expense-date">Date</label><input id="expense-date" type="date" data-field="date" value="${esc(s.date)}"></div><div><label for="currency">Currency</label><select id="currency" data-manual="currency">${Object.keys(
+    this.host.innerHTML = `<section class="panel expense-panel" role="dialog" aria-modal="true" aria-labelledby="expense-heading"><header class="panel-head"><h2 id="expense-heading">${esc(title)}</h2><button class="icon-btn" data-editor="close" aria-label="Close">${icon("close")}</button></header><div class="panel-body stack">${this.mobileEntry() ? `<div class="mobile-expense-fields"><label class="field" for="expense-name">Expense name<input id="expense-name" data-field="entryName" autocomplete="off" enterkeyhint="next" value="${esc(s.entryName || "")}"></label><label class="field" for="expense-amount">Amount<input id="expense-amount" data-field="entryAmount" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${esc(s.entryAmount || "")}"></label></div>` : `<label><span class="muted" style="position:absolute;clip-path:inset(50%)">Describe the expense</span><input class="expense-line" data-field="text" autocomplete="off" placeholder="" value="${esc(s.text)}"></label><div class="row between"><div class="expense-big"><span class="symbol">${esc(currencies[p.currency].symbol)}</span>${esc(format(p.amount, p.currency).replace(currencies[p.currency].symbol, ""))}</div><div class="muted" style="text-align:right">${p.currency === this.group.currency ? "In " + p.currency : c.valid ? format(c.settled, this.group.currency) : "Enter a rate"}<br>${esc(p.category)}</div></div>`}<div class="expense-meta"><div><label for="payer">Paid by</label><select id="payer" data-manual="payer">${this.group.members.map((m) => `<option ${m.name === p.payer ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></div><div><label for="expense-date">Date</label><input id="expense-date" type="date" data-field="date" value="${esc(s.date)}"></div><div><label for="currency">Currency</label><select id="currency" data-manual="currency">${Object.keys(
       currencies,
     )
       .map(
@@ -402,7 +437,7 @@ export class ExpenseEditor {
       })
       .join(
         "",
-      )}</div>${!c.valid && ["Amounts", "Percent"].includes(s.mode) && restPerson ? `<button class="link" data-editor="rest" data-name="${esc(restPerson)}">Give the rest to ${esc(restPerson)}</button>` : ""}<details class="details" ${s.details ? "open" : ""}><summary>Details · note, category, several payers</summary><div class="stack"><label class="row"><span class="grow">Category</span><select data-manual="category">${["Food", "Transport", "Travel", "Stay", "Groceries", "Activities", "Other"].map((k) => `<option ${k === p.category ? "selected" : ""}>${k}</option>`).join("")}</select></label><textarea data-field="note" aria-label="Note" placeholder="Note">${esc(s.note)}</textarea><label class="row"><input type="checkbox" data-field="repeats" ${s.repeats ? "checked" : ""}>Repeat every month</label><label class="row"><input type="checkbox" data-field="multi" ${s.multi ? "checked" : ""}>Several people paid</label>${s.multi ? this.group.members.map((m) => `<label class="row"><span class="grow">${esc(m.name)}</span><input style="width:130px" aria-label="${esc(m.name)} paid" data-field="payValue" data-name="${esc(m.name)}" inputmode="decimal" value="${esc(s.payValues[m.name] || "")}" placeholder="0"></label>`).join("") : ""}</div></details></div><footer class="panel-foot"><span class="status ${c.valid ? (c.effect < 0 ? "negative" : "positive") : "negative"}" aria-live="polite">${esc(summary)}</span><button class="btn primary" data-editor="save" ${c.valid ? "" : "disabled"}>${this.expense ? "Save changes" : "Add expense"}</button></footer></section>`;
+      )}</div>${!c.valid && ["Amounts", "Percent"].includes(s.mode) && restPerson ? `<button class="link" data-editor="rest" data-name="${esc(restPerson)}">Give the rest to ${esc(restPerson)}</button>` : ""}<details class="details" ${s.details ? "open" : ""}><summary>${this.mobileEntry() ? "Details · note, several payers" : "Details · note, category, several payers"}</summary><div class="stack">${this.mobileEntry() ? "" : `<label class="row"><span class="grow">Category</span><select data-manual="category">${["Food", "Transport", "Travel", "Stay", "Groceries", "Activities", "Other"].map((k) => `<option ${k === p.category ? "selected" : ""}>${k}</option>`).join("")}</select></label>`}<textarea data-field="note" aria-label="Note" placeholder="Note">${esc(s.note)}</textarea><label class="row"><input type="checkbox" data-field="repeats" ${s.repeats ? "checked" : ""}>Repeat every month</label><label class="row"><input type="checkbox" data-field="multi" ${s.multi ? "checked" : ""}>Several people paid</label>${s.multi ? this.group.members.map((m) => `<label class="row"><span class="grow">${esc(m.name)}</span><input style="width:130px" aria-label="${esc(m.name)} paid" data-field="payValue" data-name="${esc(m.name)}" inputmode="decimal" value="${esc(s.payValues[m.name] || "")}" placeholder="0"></label>`).join("") : ""}</div></details></div><footer class="panel-foot"><span class="status ${c.valid ? (c.effect < 0 ? "negative" : "positive") : "negative"}" aria-live="polite">${esc(summary)}</span><button class="btn primary" data-editor="save" ${c.valid ? "" : "disabled"}>${this.expense ? "Save changes" : "Add expense"}</button></footer></section>`;
     const details = this.host.querySelector("details");
     details.addEventListener(
       "toggle",

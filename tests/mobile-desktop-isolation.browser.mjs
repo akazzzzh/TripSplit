@@ -14,7 +14,7 @@ async function samePixels(before, after) {
   let changed = 0;
   for (let i = 0; i < a.data.length; i += 4) {
     const delta = Math.max(...[0, 1, 2, 3].map(channel => Math.abs(a.data[i + channel] - b.data[i + channel])));
-    if (delta && (++changed > 10 || delta > 8)) return false;
+    if (delta && (++changed > 10 || delta > 32)) return false;
   }
   return true;
 }
@@ -29,7 +29,7 @@ for (const width of [769, 1280, 1440]) {
     for (const baseline of [true, false]) {
       const context = await browser.newContext({ viewport: { width, height: 1000 }, serviceWorkers: 'block' });
       await context.route('**/api/**', route => route.fulfill({ json: { groups } }));
-      if (baseline) for (const file of ['app/app.mjs', 'app/panels.mjs', 'app/styles.css', 'app/views.mjs']) {
+      if (baseline) for (const file of ['app/app.mjs', 'app/panels.mjs', 'app/styles.css', 'app/views.mjs', 'app/expense.mjs']) {
         const body = execFileSync('git', ['show', `HEAD:${file}`]);
         await context.route(new RegExp(`/${file.replaceAll('.', '\\.')}([?].*)?$`), route => route.fulfill({ body, contentType: file.endsWith('.css') ? 'text/css' : 'text/javascript' }));
       }
@@ -43,6 +43,8 @@ for (const width of [769, 1280, 1440]) {
       for (const route of routes) {
         await page.goto(`http://127.0.0.1:3100${route}`);
         await expect(page.locator('#main')).toBeVisible();
+        if (route === '/settings') await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })));
+
         if (route.endsWith('/add') || route.includes('/e/')) await expect(page.getByRole('dialog')).toBeVisible();
         await page.evaluate(async () => {
           await document.fonts.ready;

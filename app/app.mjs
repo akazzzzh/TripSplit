@@ -1,6 +1,7 @@
 import "./google-signin.mjs";
 import { formatGreetingTime, recentExpensesPage } from "./views.mjs";
 import "./calendar.mjs";
+import { initMobileHome, updateMobileHome } from "./mobile-home.mjs";
 let groupSelection = null;
 const mobilePeopleComposing = new WeakSet();
 import {
@@ -101,6 +102,7 @@ function applyTheme() {
 }
 function navigate(url, replace = false) {
   const previous = path();
+  const filterChange = previous === "/" && new URL(url, location.origin).pathname === "/" && !overlay.innerHTML;
   const previousFlow =
     previous.endsWith("/settle") && url.startsWith(previous)
       ? document.querySelector(".flow svg")?.cloneNode(true)
@@ -113,6 +115,7 @@ function navigate(url, replace = false) {
     );
   if (!url.includes("/e/") && !url.includes("/add")) editor = null;
   panelKey = "";
+  if (filterChange && updateMobileHome(() => homePage(store, theme))) return;
   render();
   if (previousFlow && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const flow = document.querySelector(".flow"),
@@ -256,7 +259,7 @@ function render() {
             ? !g.archived
             : true,
       );
-    body = `<div class="plain-page"><div class="section-head"><h1>All groups</h1>${groupSelection ? `<div class="group-actions">${button(groups.filter((g) => !g.myRole || g.myRole === "owner").length && groups.filter((g) => !g.myRole || g.myRole === "owner").every((g) => groupSelection.has(g.id)) ? "Deselect all" : "Select all", "groups-select-all")}${button("Cancel", "groups-cancel")}${button("Delete (" + groupSelection.size + ")", "groups-confirm", false, `data-danger ${groupSelection.size ? "" : "disabled"}`)}</div>` : `<div class="group-actions">${link("New group", "/groups/new", "btn primary")}${button("Delete group", "groups-start", false, `data-danger ${store.groups.some((g) => !g.myRole || g.myRole === "owner") ? "" : "disabled"}`)}</div>`}</div><nav class="tabs" style="margin-bottom:28px">${[
+    body = `<div class="plain-page all-groups-page"><div class="section-head"><h1>All groups</h1>${groupSelection ? `<div class="group-actions">${button(groups.filter((g) => !g.myRole || g.myRole === "owner").length && groups.filter((g) => !g.myRole || g.myRole === "owner").every((g) => groupSelection.has(g.id)) ? "Deselect all" : "Select all", "groups-select-all")}${button("Cancel", "groups-cancel")}${button("Delete (" + groupSelection.size + ")", "groups-confirm", false, `data-danger ${groupSelection.size ? "" : "disabled"}`)}</div>` : `<div class="group-actions desktop-group-actions">${link("New group", "/groups/new", "btn primary")}${button("Delete group", "groups-start", false, `data-danger ${store.groups.some((g) => !g.myRole || g.myRole === "owner") ? "" : "disabled"}`)}</div><div class="mobile-groups-menu"><button type="button" class="icon-btn" data-action="toggle-groups-menu" aria-label="Group actions" aria-expanded="false" aria-controls="groups-options">${icon("more-vertical")}</button><div id="groups-options" role="menu" hidden><a href="/groups/new" role="menuitem">${icon("plus")}New group</a><button type="button" role="menuitem" data-action="groups-start" data-danger ${store.groups.some(g => !g.myRole || g.myRole === "owner") ? "" : "disabled"}>${icon("trash")}Delete group</button></div></div>`}</div><nav class="tabs" style="margin-bottom:28px">${[
       ["all", "Everything"],
       ["open", "Open"],
       ["settled", "Settled"],
@@ -268,7 +271,7 @@ function render() {
         "",
       )}</nav>${groups.length ? groupCards(groups, theme, groupSelection) : '<p class="muted">No groups here yet.</p>'}</div>`;
   } else if (pathname === "/activity") body = activityPage();
-  else if (pathname === "/settings") body = settingsPage(store.data.profile);
+  else if (pathname === "/settings") body = settingsPage(store.data.profile, !!installPrompt && !appInstalled());
   else
     body = `<div class="plain-page"><div class="empty"><h1>That page wandered off</h1><p style="margin-top:24px">The link may have changed. Your groups are still here.</p>${link("Go home", "/", "btn primary")}</div></div>`;
   app.innerHTML = shell(store, body, currentGroup, pathname, theme);
@@ -330,7 +333,7 @@ function renderPanel() {
           saveGroup(current, (expense ? "Changed " : "Added ") + e.title);
           editor = null;
           navigate("/g/" + g.id, true);
-          toast(expense ? "Expense updated" : "Expense added", () => {
+          if (!matchMedia("(max-width: 768px)").matches) toast(expense ? "Expense updated" : "Expense added", () => {
             const latest = structuredClone(store.group(g.id));
             if (expense)
               latest.expenses[latest.expenses.findIndex((x) => x.id === e.id)] =
@@ -607,6 +610,38 @@ function recordPayment() {
     document.querySelector("#payment-error").textContent = e.message;
   }
 }
+let installedOnDevice = false;
+function rememberInstalled() {
+  installedOnDevice = true;
+  installPrompt = null;
+  try { localStorage.setItem("tripsplit-installed", "1"); } catch {}
+}
+function appInstalled() {
+  if (navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)").matches) rememberInstalled();
+  try { return installedOnDevice || localStorage.getItem("tripsplit-installed") === "1"; }
+  catch { return installedOnDevice; }
+}
+function syncInstallUI() {
+  if (path() !== "/settings") return;
+  const existing = document.querySelector("#install-setting");
+  if (!installPrompt || appInstalled()) { existing?.remove(); return; }
+  if (existing || !store.data) return;
+  const template = document.createElement("template");
+  template.innerHTML = settingsPage(store.data.profile, true);
+  document.querySelectorAll(".settings-section")[1]?.append(template.content.querySelector("#install-setting"));
+}
+async function closeGroupsMenu() {
+  const button = document.querySelector('[data-action="toggle-groups-menu"]'), menu = document.querySelector("#groups-options");
+  if (!menu || menu.hidden) return;
+  button?.setAttribute("aria-expanded", "false");
+  menu.getAnimations().forEach(animation => animation.cancel());
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    await menu.animate([{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-4px)" }], { duration: 140, easing: "ease-out" }).finished.catch(() => {});
+  if (button?.getAttribute("aria-expanded") !== "true") menu.hidden = true;
+}
+document.addEventListener("pointerdown", e => {
+  if (!e.target.closest(".mobile-groups-menu")) closeGroupsMenu();
+});
 async function action(a, t) {
   switch (a) {
     case "profile-photo":
@@ -620,6 +655,7 @@ async function action(a, t) {
     }
 
     case "groups-start":
+      if (matchMedia("(max-width: 768px)").matches) await closeGroupsMenu();
       groupSelection = new Set();
       render();
       break;
@@ -1004,6 +1040,33 @@ async function action(a, t) {
       navigate("/groups");
       toast("Group updated");
       break;
+    case "open-delete-group": {
+      if (!matchMedia("(max-width: 768px)").matches) break;
+      const section = overlay.querySelector(".mobile-delete-confirm");
+      section.hidden = false;
+      t.hidden = true;
+      section.querySelector("button").focus({ preventScroll: true });
+      section.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      break;
+    }
+    case "cancel-delete-group": {
+      const section = overlay.querySelector(".mobile-delete-confirm");
+      section.hidden = true;
+      const trigger = overlay.querySelector('[data-action="open-delete-group"]');
+      trigger.hidden = false;
+      trigger.focus({ preventScroll: true });
+      break;
+    }
+    case "toggle-groups-menu": {
+      const menu = document.querySelector("#groups-options");
+      if (t.getAttribute("aria-expanded") === "true") await closeGroupsMenu();
+      else {
+        menu.getAnimations().forEach(animation => animation.cancel());
+        t.setAttribute("aria-expanded", "true");
+        menu.hidden = false;
+      }
+      break;
+    }
     case "delete-group":
       changeGroup("Deleted group for everyone", (g) => (g.deleted = true));
       navigate("/");
@@ -1058,11 +1121,15 @@ async function action(a, t) {
       saveCurrency();
       break;
     case "install":
-      if (installPrompt) {
-        await installPrompt.prompt();
+      if (installPrompt && !appInstalled()) {
+        const prompt = installPrompt;
         installPrompt = null;
-      } else
-        toast("Use your browser’s Install app or Add to home screen option.");
+        try {
+          await prompt.prompt();
+          const choice = await prompt.userChoice;
+          if (choice?.outcome === "accepted") rememberInstalled();
+        } finally { syncInstallUI(); }
+      }
       break;
     case "load-samples": {
       const krabi = await fetch("/app/krabi.json").then((r) => r.json());
@@ -1455,6 +1522,7 @@ window.addEventListener("resize", () => {
 });
 matchMedia("(max-width: 768px)").addEventListener("change", () => {
   if (store.data && currentGroup && /\/settle\/?$/.test(path()) && panelKey !== "tour") render();
+  else if (store.data && path() === "/activity") render();
 });
 async function leaveAccount(deleting = false) {
   await store.sync();
@@ -1582,7 +1650,9 @@ document.addEventListener("click", (e) => {
   ) {
     e.preventDefault();
     if (a.pathname.split("/")[2] !== path().split("/")[2]) filter = {};
-    navigate(a.pathname + a.search);
+    if (matchMedia("(max-width: 768px)").matches && a.closest(".mobile-groups-menu"))
+      closeGroupsMenu().then(() => navigate(a.pathname + a.search));
+    else navigate(a.pathname + a.search);
     return;
   }
   const t = e.target.closest("[data-action]");
@@ -1794,6 +1864,12 @@ document.addEventListener("change", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.querySelector('[data-action="toggle-groups-menu"][aria-expanded="true"]')) {
+    e.preventDefault();
+    closeGroupsMenu();
+    document.querySelector('[data-action="toggle-groups-menu"]')?.focus();
+    return;
+  }
   if (
     groupSelection &&
     e.key === " " &&
@@ -1856,12 +1932,20 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("popstate", () => {
   panelKey = "";
   editor = null;
+  if (!overlay.innerHTML && updateMobileHome(() => homePage(store, theme))) return;
   render();
 });
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
+  if (appInstalled()) return;
   installPrompt = e;
+  syncInstallUI();
 });
+window.addEventListener("appinstalled", () => { rememberInstalled(); syncInstallUI(); });
+window.addEventListener("storage", e => { if (e.key === "tripsplit-installed") syncInstallUI(); });
+matchMedia("(display-mode: standalone)").addEventListener("change", () => { appInstalled(); syncInstallUI(); });
+initMobileHome(navigate);
+appInstalled();
 window.addEventListener("offline", render);
 window.addEventListener("online", () => {
   externalCache.clear();

@@ -203,12 +203,14 @@ function mobileNavigation(g, pathname) {
   ].map(([i, label, href, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${active ? 'aria-current="page"' : ""}>${icon(i)}<span>${label}</span></a>`).join("")}</nav>`;
 }
 function mobileHome(store, theme, greeting, groups) {
-  const view = new URLSearchParams(location.search).get("view") || "all";
+  const requested = new URLSearchParams(location.search).get("view") || "all";
+  const index = Math.max(0, ["all", "trips", "flats", "settled"].indexOf(requested));
+  const view = ["all", "trips", "flats", "settled"][index];
   const totals = {};
   for (const g of groups) totals[g.currency] = (totals[g.currency] || 0) + (balances(g).net[self(g)] || 0);
   const balance = Object.entries(totals).map(([currency, amount]) => `${amount < 0 ? "You owe" : "You’re owed"} ${format(Math.abs(amount), currency)}`).join(" · ");
   const visible = groups.filter(g => view === "trips" ? g.kind === "trip" : view === "flats" ? g.kind === "home" : view === "settled" ? !Object.values(balances(g).net).some(Boolean) : true);
-  return `<section class="mobile-home" aria-label="Your overview"><header class="mobile-greeting"><p>${esc(greeting)}</p><time class="mobile-datetime" datetime="${new Date().toISOString()}">${esc(formatGreetingTime())}</time></header><nav class="mobile-view-switcher" aria-label="Filter groups">${[["all", "All"], ["trips", "Trips"], ["flats", "Flats"], ["settled", "Settled"]].map(([value, label]) => `<a href="/?view=${value}" class="${view === value ? "active" : ""}" ${view === value ? 'aria-current="true"' : ""}>${label}</a>`).join("")}</nav>${!groups.length ? `<article class="mobile-onboarding"><img src="/images/jetty${theme === "light" ? "_day" : ""}.jpg" alt=""><div class="mobile-onboarding-body"><span class="mobile-eyebrow">GOOD COMPANY. CLEAR BALANCES.</span><h1>Create your first group</h1><p>Start with a name. People and dates can come later.</p><div class="mobile-onboarding-actions">${link("Create group", "/groups/new", "btn primary")}${button("Sample trip", "load-samples")}</div>${link("It’s for a flat", "/groups/new?kind=home", "mobile-flat-link")}</div></article>` : `<section class="mobile-balance-card"><span class="mobile-eyebrow">YOUR BALANCE</span><h1>${esc(balance)}</h1><p>Across ${groups.length} open group${groups.length === 1 ? "" : "s"}.</p>${link("Create group", "/groups/new", "btn primary")}</section><div class="mobile-groups-heading"><h2>${view === "all" ? "Your groups" : view === "trips" ? "Trips" : view === "flats" ? "Flats" : "Settled groups"}</h2><span>${visible.length}</span></div>${visible.length ? groupCards(visible, theme) : '<div class="mobile-filter-empty"><h2>No groups here yet</h2><p>Try another filter or create a new group.</p></div>'}`}</section>`;
+  return `<section class="mobile-home" aria-label="Your overview"><header class="mobile-greeting"><p>${esc(greeting)}</p><time class="mobile-datetime" datetime="${new Date().toISOString()}">${esc(formatGreetingTime())}</time></header><nav class="mobile-view-switcher" aria-label="Filter groups" data-index="${index}" style="--mobile-tab-index:${index}"><span class="mobile-tab-indicator" aria-hidden="true"></span>${[["all", "All"], ["trips", "Trips"], ["flats", "Flats"], ["settled", "Settled"]].map(([value, label]) => `<a href="/?view=${value}" class="${view === value ? "active" : ""}" ${view === value ? 'aria-current="true"' : ""}>${label}</a>`).join("")}</nav><div class="mobile-group-results">${!groups.length ? `<article class="mobile-onboarding"><img src="/images/jetty${theme === "light" ? "_day" : ""}.jpg" alt=""><div class="mobile-onboarding-body"><span class="mobile-eyebrow">GOOD COMPANY. CLEAR BALANCES.</span><h1>Create your first group</h1><p>Start with a name. People and dates can come later.</p><div class="mobile-onboarding-actions">${link("Create group", "/groups/new", "btn primary")}${button("Sample trip", "load-samples")}</div>${link("It’s for a flat", "/groups/new?kind=home", "mobile-flat-link")}</div></article>` : `<section class="mobile-balance-card"><span class="mobile-eyebrow">YOUR BALANCE</span><h1>${esc(balance)}</h1><p>Across ${groups.length} open group${groups.length === 1 ? "" : "s"}.</p>${link("Create group", "/groups/new", "btn primary")}</section><div class="mobile-groups-heading"><h2>${view === "all" ? "Your groups" : view === "trips" ? "Trips" : view === "flats" ? "Flats" : "Settled groups"}</h2><span>${visible.length}</span></div>${visible.length ? groupCards(visible, theme) : '<div class="mobile-filter-empty"><h2>No groups here yet</h2><p>Try another filter or create a new group.</p></div>'}`}</div></section>`;
 }
 export function homePage(store, theme) {
   const hour = new Date().getHours(),
@@ -447,6 +449,15 @@ export function recentExpensesPage(groups) {
           expenseRows(g, [e], false).match(/<tbody>([\s\S]*?)<\/tbody>/)[1],
       )
       .join("") +
-    "</tbody></table></div>"
+    "</tbody></table></div>" + mobileRecentExpenses(entries)
   );
+}
+
+function mobileRecentExpenses(entries) {
+  if (!globalThis.matchMedia?.("(max-width: 768px)").matches) return "";
+  return `<div class="mobile-activity-list">${entries.map(({g,e}) => {
+    const me = self(g), effect = (e.payers[me] || 0) - (e.shares[me] || 0);
+    const status = effect ? `You ${effect < 0 ? "owe" : "lent"} ${format(Math.abs(effect), g.currency)}` : "No balance change";
+    return `<a class="mobile-activity-expense" href="/g/${g.id}/e/${e.id}"><span class="category-icon">${icon(e.category)}</span><span class="mobile-activity-title"><strong>${esc(e.title)}</strong><small>${esc(Object.keys(e.payers).join(" and "))} paid &middot; ${esc(g.name)}</small></span><span class="mobile-activity-amount"><strong>${format(e.settled, g.currency)}</strong><small class="${effect < 0 ? "negative" : effect > 0 ? "positive" : "muted"}">${status}</small></span></a>`;
+  }).join("")}</div>`;
 }

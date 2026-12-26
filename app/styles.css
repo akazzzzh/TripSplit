@@ -3090,12 +3090,57 @@ input[type="month"] {
 /* These additions never participate in the desktop layout. */
 .mobile-app-header,
 .mobile-home,
-.mobile-people-done {
+.mobile-people-done,
+.mobile-group-delete,
+.mobile-groups-menu,
+.mobile-activity-list {
   display: none;
 }
 
 @media (max-width: 768px) {
   html, body { overflow-x: hidden; }
+  .mobile-group-delete { display: contents; }
+  .desktop-group-delete { display: none; }
+  .mobile-group-delete > .btn { color: var(--negative); border-color: #945449; }
+  .mobile-group-delete [hidden], .mobile-delete-confirm[hidden] { display: none; }
+  .mobile-delete-confirm { border: 1px solid #945449; background: var(--negative-tint); border-radius: 12px; padding: 16px; }
+  .mobile-delete-confirm p { margin: 0 0 16px; line-height: 1.5; }
+  .mobile-delete-confirm .row { flex-wrap: wrap; }
+  .mobile-delete-confirm .btn { flex: 1; min-height: 44px; padding: 10px 12px; white-space: normal; }
+  .mobile-delete-confirm [data-action="delete-group"] { background: #b74335; color: #fff; border-color: #b74335; }
+  .mobile-expense-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .mobile-expense-fields .field { margin: 0; }
+  .mobile-expense-fields input { padding: 12px; min-height: 48px; }
+  .mobile-home { overflow: clip; }
+  .mobile-view-switcher { position: relative; isolation: isolate; scroll-behavior: smooth; overflow-x: auto; scrollbar-width: none; }
+  .mobile-view-switcher::-webkit-scrollbar { display: none; }
+  .mobile-tab-indicator { position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 20px) / 4); border-radius: 10px; background: var(--line); box-shadow: 0 2px 5px #0002; transform: translateX(calc(var(--mobile-tab-index, 0) * (100% + 4px))); transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+  .mobile-group-results { touch-action: pan-y pinch-zoom; }
+  .all-groups-page > .section-head { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .all-groups-page > .section-head h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(32px, 8vw, 42px); }
+  .all-groups-page .desktop-group-actions { display: none; }
+  .all-groups-page .group-actions:not(.desktop-group-actions) { flex-basis: 100%; }
+  .mobile-groups-menu { display: block; position: relative; }
+  .mobile-groups-menu > .icon-btn { color: var(--ink); border-radius: 12px; }
+  .mobile-groups-menu > .icon-btn .icon { width: 22px; height: 22px; stroke-width: 3; }
+  .mobile-groups-menu > .icon-btn:hover, .mobile-groups-menu > .icon-btn[aria-expanded="true"] { background: var(--sheet); }
+  #groups-options { position: absolute; top: calc(100% + 8px); right: 0; z-index: 15; display: grid; min-width: 192px; max-width: calc(100vw - 32px); padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--sheet); box-shadow: 0 12px 32px #0005; animation: mobile-menu-in 160ms ease-out; }
+  #groups-options[hidden] { display: none; }
+  #groups-options > * { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 48px; border-radius: 8px; text-align: left; font-size: 15px; }
+  #groups-options > *:hover { background: var(--hover); }
+  #groups-options [data-danger] { color: var(--negative); }
+  @keyframes mobile-menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .activity-expenses .recent-expense-table { display: none; }
+  .mobile-activity-list { display: block; }
+  .mobile-activity-expense { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(90px, 40%); align-items: center; gap: 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .mobile-activity-expense .category-icon { width: 36px; height: 36px; }
+  .mobile-activity-title, .mobile-activity-amount { min-width: 0; overflow-wrap: anywhere; }
+  .mobile-activity-expense strong { display: block; font-size: 15px; font-weight: 500; }
+  .mobile-activity-expense small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.4; }
+  .mobile-activity-amount { text-align: right; }
+  .settings-section:last-child > h2 { font: 500 16px/1.45 var(--sans); }
+  .settings-section:last-child .setting-row:has(.download-menu) { align-items: center; }
+  .settings-section:last-child .setting-row:has(.download-menu) > .grow { flex-basis: 0; }
   .tour-scrim.mobile-tour-keyboard { background: var(--scrim); }
   .tour-spotlight { border-radius: 14px; }
   .tour-card { padding: 20px; border-radius: 20px; overscroll-behavior: contain; }
@@ -3154,7 +3199,7 @@ input[type="month"] {
   .mobile-datetime { color: var(--text-2); font-size: 13px; line-height: 1.5; }
   .mobile-view-switcher { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 24px; border-radius: 14px; background: var(--sheet); border: 1px solid var(--line); }
   .mobile-view-switcher a { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text-2); }
-  .mobile-view-switcher a.active { background: var(--line); color: var(--ink); box-shadow: 0 2px 5px #0002; }
+  .mobile-view-switcher a.active { background: transparent; color: var(--ink); }
   .mobile-onboarding, .mobile-balance-card { position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; border: 1px solid var(--line); background: var(--sheet); padding: 24px 20px; }
   .mobile-onboarding > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% center; z-index: -2; }
   .mobile-onboarding::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(var(--veil), .32), rgba(var(--veil), .6) 40%, var(--ground) 82%); }
@@ -3194,4 +3239,8 @@ input[type="month"] {
   .mobile-nav .icon { width: 22px; height: 22px; }
   .mobile-nav a > span { margin-top: 4px; line-height: 1.2; }
   .mobile-nav a.active { color: var(--ink); }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .mobile-tab-indicator { transition: none; }
+  #groups-options { animation: none; }
 }

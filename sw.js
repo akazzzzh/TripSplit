@@ -4,6 +4,7 @@ const CORE = [
   "/tokens.css",
   "/app/styles.css",
   "/app/app.mjs",
+  "/app/mobile-home.mjs",
   "/app/google-signin.mjs",
   "/app/calendar.mjs",
   "/app/group-form.mjs",
