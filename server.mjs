@@ -808,9 +808,10 @@ export async function handler(req, res) {
 }
 export const server = http.createServer(handler);
 const port = Number(process.env.PORT || 3000);
+const host = process.env.HOST || (process.env.PORT ? "0.0.0.0" : "127.0.0.1");
 if (process.argv[1] === fileURLToPath(import.meta.url))
-  server.listen(port, process.env.HOST || "127.0.0.1", () =>
+  server.listen(port, host, () =>
     console.log(
-      `TripSplit is running at http://${process.env.HOST || "localhost"}:${port}`,
+      `TripSplit is running at http://${host}:${port}`,
     ),
   );
