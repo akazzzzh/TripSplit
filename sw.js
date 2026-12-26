@@ -1,4 +1,4 @@
-﻿const CACHE = "tripsplit-v20";
+﻿const CACHE = "tripsplit-v21";
 const CORE = [
   "/",
   "/tokens.css",
@@ -28,7 +28,10 @@ const CORE = [
   "/fonts/figtree-latin-600-normal.woff2",
   "/fonts/cormorant-garamond-latin-wght-normal.woff2",
   "/logo/favicon.svg",
-  "/logo/app-icon.svg",
+  "/logo/home-icon-192.png",
+  "/logo/home-icon-512.png",
+  "/logo/home-icon-maskable-512.png",
+  "/logo/apple-touch-icon.png",
   "/manifest.webmanifest",
 ];
 CORE.push(

@@ -1,7 +1,7 @@
 import "./google-signin.mjs";
 import { formatGreetingTime, recentExpensesPage } from "./views.mjs";
 import "./calendar.mjs";
-import { initMobileHome, updateMobileHome } from "./mobile-home.mjs";
+import { initMobileHome, layoutMobileHome, updateMobileHome } from "./mobile-home.mjs";
 let groupSelection = null;
 const mobilePeopleComposing = new WeakSet();
 import {
@@ -19,6 +19,7 @@ import {
   icon,
   link,
   toast,
+  clearToast,
   copy,
   download,
   showError,
@@ -275,6 +276,7 @@ function render() {
   else
     body = `<div class="plain-page"><div class="empty"><h1>That page wandered off</h1><p style="margin-top:24px">The link may have changed. Your groups are still here.</p>${link("Go home", "/", "btn primary")}</div></div>`;
   app.innerHTML = shell(store, body, currentGroup, pathname, theme);
+  layoutMobileHome();
   if (isPanelRoute(pathname)) renderPanel();
   else clearOverlay();
   if (store.conflict) renderConflict();
@@ -333,12 +335,10 @@ function renderPanel() {
           saveGroup(current, (expense ? "Changed " : "Added ") + e.title);
           editor = null;
           navigate("/g/" + g.id, true);
-          if (!matchMedia("(max-width: 768px)").matches) toast(expense ? "Expense updated" : "Expense added", () => {
+          if (!expense) clearToast();
+          if (expense && !matchMedia("(max-width: 768px)").matches) toast("Expense updated", () => {
             const latest = structuredClone(store.group(g.id));
-            if (expense)
-              latest.expenses[latest.expenses.findIndex((x) => x.id === e.id)] =
-                expense;
-            else latest.expenses = latest.expenses.filter((x) => x.id !== e.id);
+            latest.expenses[latest.expenses.findIndex((x) => x.id === e.id)] = expense;
             saveGroup(latest, "Undid " + e.title);
           });
         },
@@ -1523,6 +1523,7 @@ window.addEventListener("resize", () => {
 matchMedia("(max-width: 768px)").addEventListener("change", () => {
   if (store.data && currentGroup && /\/settle\/?$/.test(path()) && panelKey !== "tour") render();
   else if (store.data && path() === "/activity") render();
+  else if (store.data && path() === "/" && !overlay.innerHTML) render();
 });
 async function leaveAccount(deleting = false) {
   await store.sync();
@@ -1735,7 +1736,7 @@ document.addEventListener("submit", async (e) => {
         pictureChosen: false,
       };
       navigate("/g/" + g.id);
-      toast("Group created");
+      clearToast();
     }
     if (form.id === "quick-add") {
       const g = store.groups.find((g) => !g.archived) || store.groups[0];
@@ -1969,6 +1970,13 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => {
 });
 store.addEventListener("change", render);
 store.addEventListener("sync", () => {
+  if (matchMedia("(max-width: 768px)").matches && path() === "/" && !overlay.innerHTML && !store.data.queue.length) {
+    applyTheme();
+    if (updateMobileHome(() => homePage(store, theme), { animate: false })) {
+      if (navigator.onLine) document.querySelector(".offline")?.remove();
+      return;
+    }
+  }
   const old = currentGroup?.version,
     latest = currentGroup && store.group(currentGroup.id);
   if (!overlay.innerHTML || old !== latest?.version) render();

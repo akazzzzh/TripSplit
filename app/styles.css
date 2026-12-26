@@ -3099,6 +3099,12 @@ input[type="month"] {
 
 @media (max-width: 768px) {
   html, body { overflow-x: hidden; }
+  .group-hero .hero-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; }
+  .group-hero .hero-top > .grow { display: contents; }
+  .group-hero .hero-top h1 { grid-column: 1 / -1; }
+  .group-hero .hero-top p { grid-column: 1; grid-row: 2; margin: 0; line-height: 1.4; }
+  .group-hero .hero-actions { display: flex; grid-column: 2; grid-row: 2; align-self: center; }
+  .group-hero .hero-actions .btn.primary { display: inline-flex; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px; }
   .mobile-group-delete { display: contents; }
   .desktop-group-delete { display: none; }
   .mobile-group-delete > .btn { color: var(--negative); border-color: #945449; }
@@ -3115,7 +3121,9 @@ input[type="month"] {
   .mobile-view-switcher { position: relative; isolation: isolate; scroll-behavior: smooth; overflow-x: auto; scrollbar-width: none; }
   .mobile-view-switcher::-webkit-scrollbar { display: none; }
   .mobile-tab-indicator { position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 20px) / 4); border-radius: 10px; background: var(--line); box-shadow: 0 2px 5px #0002; transform: translateX(calc(var(--mobile-tab-index, 0) * (100% + 4px))); transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
-  .mobile-group-results { touch-action: pan-y pinch-zoom; }
+  .mobile-group-results { position: relative; overflow: clip; touch-action: pan-y pinch-zoom; }
+  .mobile-group-content { display: flow-root; }
+  .mobile-group-content[data-outgoing] { position: absolute; inset: 0 0 auto; pointer-events: none; }
   .all-groups-page > .section-head { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
   .all-groups-page > .section-head h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(32px, 8vw, 42px); }
   .all-groups-page .desktop-group-actions { display: none; }
@@ -3243,4 +3251,7 @@ input[type="month"] {
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
   .mobile-tab-indicator { transition: none; }
   #groups-options { animation: none; }
+}
+@media (max-width: 767px) {
+  .group-hero .hero-actions > .icon-btn { display: none; }
 }

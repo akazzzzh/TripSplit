@@ -206,6 +206,7 @@ const mime = {
   ".json": "application/json",
   ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml",
+  ".png": "image/png",
   ".jpg": "image/jpeg",
   ".woff2": "font/woff2",
   ".webp": "image/webp",
@@ -724,7 +725,7 @@ async function handleRequest(req, res) {
     if (relative.split("/").some((part) => part.startsWith(".")))
       throw fail(404, "Not found");
     const allowed =
-      /^(app\/[\w.-]+\.(mjs|json|css)|fonts\/[\w.-]+\.woff2|images\/[\w.-]+\.(jpg|webp|avif)|logo\/[\w.-]+\.svg|tokens\.css|manifest\.webmanifest|sw\.js)$/;
+      /^(app\/[\w.-]+\.(mjs|json|css)|fonts\/[\w.-]+\.woff2|images\/[\w.-]+\.(jpg|webp|avif)|logo\/[\w.-]+\.(svg|png)|tokens\.css|manifest\.webmanifest|sw\.js)$/;
     if (!allowed.test(relative)) {
       if (path.extname(relative)) throw fail(404, "Not found");
       relative = "index.html";

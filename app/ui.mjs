@@ -57,6 +57,10 @@ export function toast(message, undo) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => (host.innerHTML = ""), 8000);
 }
+export function clearToast() {
+  clearTimeout(toast.timer);
+  document.querySelector("#toast")?.replaceChildren();
+}
 export function download(name, text, type = "text/plain") {
   const url = URL.createObjectURL(new Blob([text], { type })),
     a = document.createElement("a");
