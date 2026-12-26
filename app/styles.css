@@ -3096,6 +3096,20 @@ input[type="month"] {
 
 @media (max-width: 768px) {
   html, body { overflow-x: hidden; }
+  .tour-scrim.mobile-tour-keyboard { background: var(--scrim); }
+  .tour-spotlight { border-radius: 14px; }
+  .tour-card { padding: 20px; border-radius: 20px; overscroll-behavior: contain; }
+  .tour-progress { margin-bottom: 16px; }
+  .tour-label { gap: 8px; margin-bottom: 16px; }
+  .tour-label > strong { min-width: 0; }
+  .tour-label > .muted { white-space: nowrap; font-size: 12px; }
+  .tour-icon { padding: 8px; }
+  .tour-card h2 { font-size: 22px; line-height: 1.25; margin-bottom: 12px; }
+  .tour-card p { font-size: 15px; line-height: 1.5; }
+  .tour-card footer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 20px; }
+  .tour-card footer > .row { grid-row: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tour-card footer .btn { min-width: 0; min-height: 44px; padding: 10px; white-space: normal; font-size: 14px; line-height: 1.3; }
+  .tour-card footer > .row .btn:only-child { grid-column: 1 / -1; }
   /* Dialogs must cover the navigation, including its touch targets. */
   .scrim { z-index: 70; }
   .panel { width: 100%; max-height: 100dvh; }
@@ -3112,8 +3126,7 @@ input[type="month"] {
   .mobile-people-done { display: flex; margin-top: 10px; min-height: 44px; width: 100%; }
   .settle-head { flex-wrap: wrap; gap: 16px; }
   .settle-head h2 { max-width: 100%; }
-  .settle-head .segmented { width: 100%; }
-  .settle-head .segmented .btn { flex: 1; min-width: 0; padding: 0 12px; }
+  .settle-head .segmented[aria-label="Settlement view"] { display: none; }
   [data-theme="dark"] {
     --ground: #121716;
     --sheet: #1b2220;

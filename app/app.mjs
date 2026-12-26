@@ -222,7 +222,9 @@ function render() {
         : view === "settle"
           ? settlePage(
               g,
-              new URLSearchParams(location.search).get("view") || "simplified",
+              matchMedia("(max-width: 768px)").matches
+                ? "simplified"
+                : new URLSearchParams(location.search).get("view") || "simplified",
             )
           : view === "people"
             ? peoplePage(g)
@@ -1253,7 +1255,37 @@ function showTour() {
   document
     .querySelectorAll(".tour-highlight")
     .forEach((el) => el.classList.remove("tour-highlight"));
-  const steps = [
+  const mobileTour = matchMedia("(max-width: 768px)").matches;
+  const steps = mobileTour ? [
+    {
+      label: "Home",
+      title: "Your shared spending, at a glance",
+      text: "See your balances and groups here. Create a group to start sharing expenses with your people.",
+      target: '.mobile-nav a[href="/"]',
+      icon: "home",
+    },
+    {
+      label: "Groups",
+      title: "Start with a group",
+      text: "Open Groups to find your trips, flats and events, or create a new group. People and dates can come later.",
+      target: '.mobile-nav a[href="/groups"]',
+      icon: "groups",
+    },
+    {
+      label: "Activity",
+      title: "Keep up with shared expenses",
+      text: "See recent expenses across your groups. Open a group to review who paid, how bills are split and what is left to settle.",
+      target: '.mobile-nav a[href="/activity"]',
+      icon: "clock",
+    },
+    {
+      label: "More",
+      title: "Make TripSplit yours",
+      text: "Open More to update your profile, change the theme or download your data. Your settings are all in one place.",
+      target: '.mobile-nav a[href="/settings"]',
+      icon: "menu",
+    },
+  ] : [
     {
       label: "Home",
       title: "Your shared spending, at a glance",
@@ -1331,6 +1363,12 @@ function showTour() {
   overlay.querySelector(".scrim").classList.add("tour-scrim");
   const spot = overlay.querySelector(".tour-spotlight"),
     card = overlay.querySelector(".tour-card");
+  if (mobileTour) {
+    card.dataset.mobileTarget = step.target;
+    positionMobileTour();
+    document.fonts.ready.then(positionMobileTour);
+    return;
+  }
   Object.assign(spot.style, {
     left: Math.max(4, rect.left - 5) + "px",
     top: Math.max(4, rect.top - 5) + "px",
@@ -1353,6 +1391,40 @@ function showTour() {
     top: Math.min(top, innerHeight - height - 16) + "px",
   });
 }
+
+function positionMobileTour() {
+  if (panelKey !== "tour" || !matchMedia("(max-width: 768px)").matches) return;
+  const card = overlay.querySelector(".tour-card"),
+    spot = overlay.querySelector(".tour-spotlight"),
+    target = card?.dataset.mobileTarget && document.querySelector(card.dataset.mobileTarget);
+  if (!target || !spot) return;
+  const viewport = window.visualViewport,
+    viewportTop = viewport?.offsetTop || 0,
+    viewportLeft = viewport?.offsetLeft || 0,
+    viewportHeight = viewport?.height || innerHeight,
+    viewportWidth = viewport?.width || innerWidth,
+    bottom = viewportTop + viewportHeight,
+    rect = target.getBoundingClientRect(),
+    width = Math.min(420, viewportWidth - 32),
+    visible = rect.top < bottom - 8 && rect.bottom > viewportTop;
+  spot.hidden = !visible;
+  overlay.querySelector(".tour-scrim")?.classList.toggle("mobile-tour-keyboard", !visible);
+  const left = Math.max(viewportLeft + 4, rect.left - 4),
+    right = Math.min(viewportLeft + viewportWidth - 4, rect.right + 4),
+    top = Math.max(viewportTop + 4, rect.top - 4),
+    spotBottom = Math.min(bottom - 4, rect.bottom + 4),
+    cardBottom = visible ? top - 12 : bottom - 16;
+  Object.assign(spot.style, { left: left + "px", top: top + "px", width: Math.max(0, right - left) + "px", height: Math.max(0, spotBottom - top) + "px" });
+  Object.assign(card.style, {
+    width: width + "px",
+    left: viewportLeft + (viewportWidth - width) / 2 + "px",
+    maxHeight: Math.max(1, cardBottom - viewportTop - 16) + "px",
+  });
+  card.style.top = Math.max(viewportTop + 16, cardBottom - card.getBoundingClientRect().height) + "px";
+}
+
+window.visualViewport?.addEventListener("resize", positionMobileTour);
+window.visualViewport?.addEventListener("scroll", positionMobileTour);
 document.addEventListener("submit", async (e) => {
   if (e.target.id !== "onboarding-name-form") return;
   e.preventDefault();
@@ -1376,7 +1448,13 @@ document.addEventListener("submit", async (e) => {
   showTour();
 });
 window.addEventListener("resize", () => {
-  if (panelKey === "tour") showTour();
+  if (panelKey !== "tour") return;
+  if (matchMedia("(max-width: 768px)").matches && overlay.querySelector(".tour-card")?.dataset.mobileTarget)
+    positionMobileTour();
+  else showTour();
+});
+matchMedia("(max-width: 768px)").addEventListener("change", () => {
+  if (store.data && currentGroup && /\/settle\/?$/.test(path()) && panelKey !== "tour") render();
 });
 async function leaveAccount(deleting = false) {
   await store.sync();
