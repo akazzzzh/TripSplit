@@ -3089,12 +3089,31 @@ input[type="month"] {
 
 /* These additions never participate in the desktop layout. */
 .mobile-app-header,
-.mobile-home {
+.mobile-home,
+.mobile-people-done {
   display: none;
 }
 
 @media (max-width: 768px) {
   html, body { overflow-x: hidden; }
+  /* Dialogs must cover the navigation, including its touch targets. */
+  .scrim { z-index: 70; }
+  .panel { width: 100%; max-height: 100dvh; }
+  .panel-body { min-height: 0; overscroll-behavior: contain; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .panel-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  main input, main select, main textarea,
+  .panel input, .panel select, .panel textarea { font-size: 16px; }
+  .panel .expense-line { font-size: 20px; }
+  .setting-row .segmented { display: grid; grid-template-columns: 1fr 1fr 1.6fr; }
+  .setting-row .segmented button { min-width: 0; min-height: 44px; padding: 8px 6px; }
+  .settings-section:last-child .setting-row { align-items: stretch; }
+  .settings-section:last-child .setting-row > .grow { flex-basis: 100%; }
+  .settings-section:last-child .setting-row > .btn { width: 100%; min-height: 48px; }
+  .mobile-people-done { display: flex; margin-top: 10px; min-height: 44px; width: 100%; }
+  .settle-head { flex-wrap: wrap; gap: 16px; }
+  .settle-head h2 { max-width: 100%; }
+  .settle-head .segmented { width: 100%; }
+  .settle-head .segmented .btn { flex: 1; min-width: 0; padding: 0 12px; }
   [data-theme="dark"] {
     --ground: #121716;
     --sheet: #1b2220;

@@ -2,6 +2,7 @@ import "./google-signin.mjs";
 import { formatGreetingTime, recentExpensesPage } from "./views.mjs";
 import "./calendar.mjs";
 let groupSelection = null;
+const mobilePeopleComposing = new WeakSet();
 import {
   parsePeople,
   finishPerson,
@@ -714,6 +715,10 @@ async function action(a, t) {
       break;
     case "signout":
       await leaveAccount(false);
+      break;
+    case "finish-mobile-people":
+      if (matchMedia("(max-width: 768px)").matches)
+        finishMobilePeople(document.querySelector("#group-people"));
       break;
     case "delete-account":
       mountOverlay(
@@ -1524,6 +1529,11 @@ document.addEventListener("submit", async (e) => {
     e.preventDefault();
     const data = new FormData(form);
     if (form.id === "new-group-form") {
+      // Some software keyboards submit the form for Done without a keydown.
+      if (matchMedia("(max-width: 768px)").matches && document.activeElement?.id === "group-people") {
+        finishMobilePeople(document.activeElement);
+        return;
+      }
       const names = [
           "You",
           ...String(data.get("people") || "")
@@ -1660,6 +1670,7 @@ document.addEventListener("input", (e) => {
     document.querySelector("#create-group").disabled = !t.value.trim();
   }
   if (t.id === "group-people") {
+    if (!e.isComposing && !mobilePeopleComposing.has(t)) normalizeMobilePeople(t, e);
     newDraft.people = t.value;
     showPeopleSuggestions();
   }
@@ -1847,6 +1858,41 @@ try {
   app.innerHTML = `<main class="auth-page"><div class="auth-content"><h1>That didn’t load</h1><p>${esc(e.message)}</p><a class="btn primary" href="/">Try again</a></div></main>`;
 }
 
+function normalizeMobilePeople(input, event) {
+  if (!matchMedia("(max-width: 768px)").matches || event?.inputType?.startsWith("delete")) return;
+  const caret = input.selectionStart ?? input.value.length;
+  const prefix = input.value.slice(0, caret);
+  if (!/\s$/.test(prefix) || !prefix.trim()) return;
+  const normalized = finishPerson(prefix);
+  input.value = normalized + input.value.slice(caret);
+  input.setSelectionRange(normalized.length, normalized.length);
+}
+function finishMobilePeople(input) {
+  if (!input) return;
+  input.value = parsePeople(input.value).join(", ");
+  newDraft.people = input.value;
+  const list = document.querySelector("#people-suggestions");
+  if (list) list.hidden = true;
+  input.setAttribute("aria-expanded", "false");
+  input.blur();
+}
+document.addEventListener("compositionstart", e => {
+  if (e.target.id === "group-people" && matchMedia("(max-width: 768px)").matches)
+    mobilePeopleComposing.add(e.target);
+});
+document.addEventListener("compositionend", e => {
+  if (!mobilePeopleComposing.has(e.target)) return;
+  mobilePeopleComposing.delete(e.target);
+  normalizeMobilePeople(e.target, e);
+  newDraft.people = e.target.value;
+  showPeopleSuggestions();
+});
+document.addEventListener("beforeinput", e => {
+  if (e.target.id === "group-people" && matchMedia("(max-width: 768px)").matches && !e.isComposing && ["insertLineBreak", "insertParagraph"].includes(e.inputType)) {
+    e.preventDefault();
+    finishMobilePeople(e.target);
+  }
+});
 function showPeopleSuggestions() {
   const input = document.querySelector("#group-people"),
     list = document.querySelector("#people-suggestions");
@@ -1866,7 +1912,14 @@ function showPeopleSuggestions() {
   input.setAttribute("aria-expanded", String(!!names.length));
 }
 document.addEventListener("focusin", (e) => {
-  if (e.target.id === "group-people") showPeopleSuggestions();
+  if (e.target.id === "group-people") {
+    if (matchMedia("(max-width: 768px)").matches) {
+      e.target.setAttribute("enterkeyhint", "done");
+      e.target.setAttribute("autocapitalize", "words");
+      e.target.setAttribute("autocorrect", "off");
+    }
+    showPeopleSuggestions();
+  }
 });
 document.addEventListener("pointerdown", (e) => {
   const option = e.target.closest("[data-person]");
