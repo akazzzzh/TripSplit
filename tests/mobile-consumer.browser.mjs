@@ -193,7 +193,11 @@ test.describe('mobile consumer improvements', () => {
         await fit(page);
         await page.goto('/settings');
         const heading = page.getByRole('heading', { name: 'Your data', exact: true });
-        expect(await heading.evaluate(el => getComputedStyle(el).fontSize)).toBe('16px');
+        const typography = el => {
+          const s = getComputedStyle(el);
+          return [s.fontFamily, s.fontSize, s.fontWeight, s.fontStyle, s.lineHeight, s.letterSpacing];
+        };
+        expect(await heading.evaluate(typography)).toEqual(await page.getByRole('heading', { name: 'App', exact: true }).evaluate(typography));
         expect((await heading.boundingBox()).x).toBe((await page.locator('.settings-section').last().boundingBox()).x);
       });
     });
@@ -201,7 +205,7 @@ test.describe('mobile consumer improvements', () => {
 });
 
 for (const width of [390, 1440]) {
-  test(`installation is offered only when eligible and stays hidden after installing at ${width}px`, async ({ page }) => {
+  test(`installation is offered again after uninstall when the browser renews eligibility at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await prepare(page);
     await page.goto('/settings');
@@ -220,8 +224,22 @@ for (const width of [390, 1440]) {
     expect(await page.evaluate(() => localStorage.getItem('tripsplit-installed'))).toBe('1');
     await page.reload();
     await expect(page.locator('#main')).toBeVisible();
-    await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })));
     await expect(page.locator('#install-setting')).toHaveCount(0);
+    await page.getByRole('textbox', { name: 'Your name', exact: true }).fill('Unsaved reinstall test');
+    await page.evaluate(() => {
+      const event = new Event('beforeinstallprompt', { cancelable: true });
+      window.reinstallPrompts = 0;
+      event.prompt = async () => { window.reinstallPrompts++; };
+      event.userChoice = Promise.resolve({ outcome: 'accepted' });
+      window.dispatchEvent(event);
+    });
+    await expect(page.getByRole('button', { name: 'Install', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('tripsplit-installed'))).toBeNull();
+    await expect(page.getByRole('textbox', { name: 'Your name', exact: true })).toHaveValue('Unsaved reinstall test');
+    await page.getByRole('button', { name: 'Install', exact: true }).click();
+    expect(await page.evaluate(() => window.reinstallPrompts)).toBe(1);
+    await expect(page.locator('#install-setting')).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('tripsplit-installed'))).toBe('1');
   });
   test(`standalone launch never displays installation at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -242,5 +260,16 @@ for (const width of [390, 1440]) {
     await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
     await expect(page.locator('#install-setting')).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('tripsplit-installed'))).toBe('1');
+    // An uninstall and renewed offer can also happen without reloading this tab.
+    await page.evaluate(() => {
+      const event = new Event('beforeinstallprompt', { cancelable: true });
+      event.prompt = async () => {};
+      event.userChoice = Promise.resolve({ outcome: 'dismissed' });
+      window.dispatchEvent(event);
+    });
+    await expect(page.getByRole('button', { name: 'Install', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Install', exact: true }).click();
+    await expect(page.locator('#install-setting')).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('tripsplit-installed'))).toBeNull();
   });
 }

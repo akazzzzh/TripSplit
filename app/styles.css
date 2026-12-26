@@ -3097,14 +3097,13 @@ input[type="month"] {
   display: none;
 }
 
+.mobile-expense-action { display: none; }
 @media (max-width: 768px) {
   html, body { overflow-x: hidden; }
-  .group-hero .hero-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; }
-  .group-hero .hero-top > .grow { display: contents; }
-  .group-hero .hero-top h1 { grid-column: 1 / -1; }
-  .group-hero .hero-top p { grid-column: 1; grid-row: 2; margin: 0; line-height: 1.4; }
-  .group-hero .hero-actions { display: flex; grid-column: 2; grid-row: 2; align-self: center; }
-  .group-hero .hero-actions .btn.primary { display: inline-flex; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px; }
+  .group-hero .hero-top p,
+  .group-hero .hero-actions { display: none; }
+  .mobile-expense-action { display: flex; justify-content: center; padding: 24px 0; }
+  .mobile-expense-action .btn { min-height: 44px; }
   .mobile-group-delete { display: contents; }
   .desktop-group-delete { display: none; }
   .mobile-group-delete > .btn { color: var(--negative); border-color: #945449; }
@@ -3146,7 +3145,6 @@ input[type="month"] {
   .mobile-activity-expense strong { display: block; font-size: 15px; font-weight: 500; }
   .mobile-activity-expense small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.4; }
   .mobile-activity-amount { text-align: right; }
-  .settings-section:last-child > h2 { font: 500 16px/1.45 var(--sans); }
   .settings-section:last-child .setting-row:has(.download-menu) { align-items: center; }
   .settings-section:last-child .setting-row:has(.download-menu) > .grow { flex-basis: 0; }
   .tour-scrim.mobile-tour-keyboard { background: var(--scrim); }
@@ -3251,7 +3249,4 @@ input[type="month"] {
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
   .mobile-tab-indicator { transition: none; }
   #groups-options { animation: none; }
-}
-@media (max-width: 767px) {
-  .group-hero .hero-actions > .icon-btn { display: none; }
 }

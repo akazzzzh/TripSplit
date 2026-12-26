@@ -161,7 +161,9 @@ for (const width of [360, 390, 412, 1440]) {
     await page.locator('#create-group').click();
     await expect(page).toHaveURL(/\/g\/[^/]+$/);
     await expect(page.locator('#toast')).toBeEmpty();
-    await page.locator('.group-hero .hero-actions').getByRole('link', { name: 'Add expense', exact: true }).click();
+    await (width <= 768
+      ? page.locator('#expense-results').getByRole('link', { name: 'Add an expense', exact: true })
+      : page.locator('.group-hero .hero-actions').getByRole('link', { name: 'Add expense', exact: true })).click();
     if (width <= 768) {
       await page.locator('#expense-name').fill('Lunch 2026');
       await page.locator('#expense-amount').fill('-1');

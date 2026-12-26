@@ -611,13 +611,16 @@ function recordPayment() {
   }
 }
 let installedOnDevice = false;
+function standaloneApp() {
+  return navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)").matches;
+}
 function rememberInstalled() {
   installedOnDevice = true;
   installPrompt = null;
   try { localStorage.setItem("tripsplit-installed", "1"); } catch {}
 }
 function appInstalled() {
-  if (navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)").matches) rememberInstalled();
+  if (standaloneApp()) rememberInstalled();
   try { return installedOnDevice || localStorage.getItem("tripsplit-installed") === "1"; }
   catch { return installedOnDevice; }
 }
@@ -1938,7 +1941,10 @@ window.addEventListener("popstate", () => {
 });
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
-  if (appInstalled()) return;
+  if (standaloneApp()) return;
+  // A new browser offer confirms eligibility again after an uninstall.
+  installedOnDevice = false;
+  try { localStorage.removeItem("tripsplit-installed"); } catch {}
   installPrompt = e;
   syncInstallUI();
 });
