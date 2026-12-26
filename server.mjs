@@ -1,4 +1,4 @@
-import { loadLocalEnv } from "./auth-config.mjs";
+import { loadLocalEnv, normalizeServerEnv } from "./auth-config.mjs";
 import { verifyGoogleCredential } from "./google-identity.mjs";
 import http from "node:http";
 import { readFile } from "node:fs/promises";
@@ -10,8 +10,11 @@ import { validateGroup, balances, simplify, direct } from "./app/engine.mjs";
 import { currencies, convert, ratio } from "./app/money.mjs";
 const root = path.dirname(fileURLToPath(import.meta.url));
 await loadLocalEnv(path.join(root, ".env"));
-const persistence = createPersistence({ root });
-let db = persistence.cloud ? emptyDatabase() : await persistence.load();
+normalizeServerEnv();
+let persistence, persistenceError;
+try { persistence = createPersistence({ root }); }
+catch (error) { persistenceError = error; }
+let db = persistence && !persistence.cloud ? await persistence.load() : emptyDatabase();
 function normalizeDatabase() {
   db.auth ||= {};
   db.googleAccounts ||= {};
@@ -24,7 +27,7 @@ const emailRequests = new Map();
 let serial = Promise.resolve();
 async function persist() {
   // Cloud requests commit once, before their buffered response is released.
-  if (!persistence.cloud) await persistence.save(db);
+  if (persistence && !persistence.cloud) await persistence.save(db);
 }
 function fail(status, error, extra = {}) {
   return Object.assign(new Error(error), { status, extra });
@@ -224,6 +227,11 @@ async function handleRequest(req, res) {
       req.headers.origin !== `https://${req.headers.host}`
     )
       throw fail(403, "Cross-site changes are blocked");
+    if (req.method === "GET" && url.pathname === "/api/auth/config")
+      return send(res, 200, {
+        googleEnabled: !!process.env.GOOGLE_CLIENT_ID,
+        googleClientId: process.env.GOOGLE_CLIENT_ID || null,
+      });
     if (url.pathname.startsWith("/api/")) {
       let sid = req.headers.cookie?.match(
         /(?:^|; )tripsplit=([A-Za-z0-9_-]+)/,
@@ -244,11 +252,6 @@ async function handleRequest(req, res) {
         return send(res, 200, {
           authenticated: !!db.sessions[sessionId].authenticated,
           profile: db.profiles[sid] || null,
-        });
-      if (req.method === "GET" && url.pathname === "/api/auth/config")
-        return send(res, 200, {
-          googleEnabled: !!process.env.GOOGLE_CLIENT_ID,
-          googleClientId: process.env.GOOGLE_CLIENT_ID || null,
         });
       if (req.method === "POST" && url.pathname === "/api/auth/google") {
         const input = await body(req),
@@ -760,8 +763,17 @@ async function handleRequest(req, res) {
 // Serialize the entire read/modify/commit cycle, including sessions and profiles.
 let requests = Promise.resolve();
 export async function handler(req, res) {
-  if (!persistence.cloud || !new URL(req.url, "http://localhost").pathname.startsWith("/api/"))
+  const pathname = new URL(req.url, "http://localhost").pathname;
+  // Public sign-in configuration must not depend on database health or its queue.
+  if ((req.method === "GET" && pathname === "/api/auth/config") || !pathname.startsWith("/api/"))
     return handleRequest(req, res);
+  if (persistenceError) {
+    return send(res, 503, {
+      error: "Cloud database configuration is invalid. Check the Supabase environment variables.",
+      code: "SUPABASE_CONFIGURATION_INVALID", retryable: false,
+    });
+  }
+  if (!persistence.cloud) return handleRequest(req, res);
   const operation = requests.catch(() => {}).then(async () => {
     const headers = new Map();
     let status = 200, content;
@@ -788,7 +800,7 @@ export async function handler(req, res) {
     } catch (error) {
       // Never release a success response or session cookie for an uncommitted write.
       res.setHeader("Retry-After", "1");
-      send(res, error.status || 503, { error: error.message, retryable: true });
+      send(res, error.status || 503, { error: error.message, code: error.code || "CLOUD_DATABASE_ERROR", retryable: true });
     }
   });
   requests = operation.catch(() => {});

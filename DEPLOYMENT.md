@@ -26,7 +26,7 @@ GIS authentication needs only the Google client ID. The optional legacy authoriz
 
 Use separate Supabase projects for staging/preview and production so preview tests cannot modify production data. Deploy after saving environment variables; changes require a new deployment.
 
-Vercel fails closed without cloud configuration; it does not silently write to an ephemeral filesystem. Supplying only one Supabase variable also fails startup. `.env` is local-only and is excluded from the deployment upload.
+Vercel fails closed without cloud configuration; it does not silently write to an ephemeral filesystem. Supplying only one Supabase variable returns a configuration error from database-backed APIs; public Google configuration remains available. `.env` is local-only and is excluded from the deployment upload.
 
 ## 3. Routing and static assets
 
@@ -38,7 +38,7 @@ The build copies only approved browser assets into `public/`: the app shell, bro
 
 The built-in `fetch` adapter loads `GET /rest/v1/tripsplit_state?id=eq.main&select=data` with server-only `apikey` and bearer headers. It saves `POST /rest/v1/tripsplit_state` with `Prefer: resolution=merge-duplicates` and `{ id: "main", data, updated_at }`.
 
-Each instance queues the entire API read/mutate/commit cycle and reloads cloud state for each request. Responses (including session cookies) are buffered until a successful commit. This also persists guest sessions created by a read request, so a cold start does not lose ownership. Cloud requests never create `.data` directories or temporary files.
+Each instance queues the database-backed API read/mutate/commit cycle and reloads cloud state for each such request. `GET /api/auth/config` bypasses the database and queue, creates no session and remains available during database outages. Responses (including session cookies) are buffered until a successful commit. This also persists guest sessions created by a read request, so a cold start does not lose ownership. Cloud requests never create `.data` directories or temporary files.
 
 The JSON snapshot contains an internal `_revision`. The PostgreSQL triggers compare revisions under the row lock; a stale writer is rejected instead of overwriting newer data. The app returns HTTP 503 with `Retry-After: 1` on a rejected commit or database outage. Expense mutations remain queued locally for retry; direct actions such as login may require the user to retry. Failed requests are not replayed automatically on the server, avoiding duplicate external effects. No failed write is acknowledged as saved. The next request reloads committed state.
 
@@ -65,3 +65,20 @@ Mocked Supabase tests cover REST URLs/headers, upserts, revision conflicts, writ
 5. Confirm Google login works from the actual registered HTTPS origin.
 
 No live cloud deployment or database provisioning is performed by these local commands. Your Vercel deployment URL is assigned by Vercel once you deploy.
+
+## Production API troubleshooting
+
+The handler trims surrounding whitespace/quotes from Google and Supabase environment values. Both the bare Supabase project origin and an origin ending in `/rest/v1/` are accepted and normalized to one REST prefix. Prefer setting the bare project URL in Vercel. Saving environment changes requires a new deployment.
+
+If the homepage works but APIs return JSON 503, the request is reaching the Node function. After deploying this version, check `/api/auth/config` first: it must return the public client ID without contacting Supabase. Then inspect the `code` from `/api/bootstrap`:
+
+| Code | Action |
+| --- | --- |
+| `SUPABASE_CONFIGURATION_INVALID` | Set both Supabase variables, using a valid HTTPS project URL, then redeploy. |
+| `CLOUD_DATABASE_AUTH` | Verify the service-role key belongs to the same project and the table grants permit the service role. |
+| `CLOUD_DATABASE_SCHEMA` | Verify the project URL and run the complete `supabase/schema.sql` in that project. |
+| `CLOUD_DATABASE_TIMEOUT` / `CLOUD_DATABASE_UNAVAILABLE` | Check whether the Supabase project is paused or unreachable; resume it and retry. Requests use a 15-second database timeout. |
+| `CLOUD_DATABASE_SNAPSHOT` | Inspect the main row's data shape and restore a valid snapshot; do not delete user data to silence the error. |
+| `CLOUD_DATABASE_CONFLICT` | Retry the mutation against the latest committed state. |
+
+An empty table is supported: the first successful bootstrap creates the main row with a valid snapshot and revision. Missing tables and invalid credentials return controlled errors rather than falling back to local or empty data. No production secret or upstream response body is returned to clients.

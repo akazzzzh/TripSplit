@@ -23,3 +23,16 @@ export async function loadLocalEnv(file, environment = process.env) {
     environment[key] = value;
   }
 }
+
+export function cleanEnvValue(value) {
+  let text = String(value ?? "").trim();
+  if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'")))
+    text = text.slice(1, -1).trim();
+  return text;
+}
+export function normalizeServerEnv(environment = process.env) {
+  for (const key of ["GOOGLE_CLIENT_ID", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"])
+    if (environment[key] !== undefined) environment[key] = cleanEnvValue(environment[key]);
+  if (environment.SUPABASE_URL)
+    environment.SUPABASE_URL = environment.SUPABASE_URL.replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
+}
