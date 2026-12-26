@@ -1,0 +1,4 @@
+
+> tripsplit@1.0.0 check
+> node --check server.mjs && node --check app/app.mjs
+

@@ -1,0 +1,449 @@
+{
+  "id": "krabi",
+  "name": "Krabi",
+  "kind": "trip",
+  "currency": "INR",
+  "lastCurrency": "THB",
+  "lastPayer": "You",
+  "picture": "krabi",
+  "pictureChosen": false,
+  "dates": "19 to 26 December",
+  "version": 0,
+  "members": [
+    {
+      "name": "You",
+      "role": "owner",
+      "active": true,
+      "upi": ""
+    },
+    {
+      "name": "Asha",
+      "role": "member",
+      "active": true,
+      "upi": ""
+    },
+    {
+      "name": "Kabir",
+      "role": "member",
+      "active": true,
+      "upi": ""
+    },
+    {
+      "name": "Meera",
+      "role": "member",
+      "active": true,
+      "upi": ""
+    },
+    {
+      "name": "Dev",
+      "role": "member",
+      "active": true,
+      "upi": ""
+    },
+    {
+      "name": "Tara",
+      "role": "member",
+      "active": true,
+      "upi": ""
+    }
+  ],
+  "expenses": [
+    {
+      "id": "flights",
+      "title": "Flights to Krabi",
+      "category": "Travel",
+      "date": "2026-12-19",
+      "currency": "INR",
+      "amount": 7440000,
+      "settled": 7440000,
+      "rate": {
+        "n": "1",
+        "d": "1"
+      },
+      "payers": {
+        "Asha": 4960000,
+        "You": 2480000
+      },
+      "shares": {
+        "You": 1240000,
+        "Asha": 1240000,
+        "Kabir": 1240000,
+        "Meera": 1240000,
+        "Dev": 1240000,
+        "Tara": 1240000
+      },
+      "mode": "Equally",
+      "weights": {
+        "You": 1,
+        "Asha": 1,
+        "Kabir": 1,
+        "Meera": 1,
+        "Dev": 1,
+        "Tara": 1
+      },
+      "note": "",
+      "version": 1
+    },
+    {
+      "id": "villa",
+      "title": "Villa, seven nights",
+      "category": "Stay",
+      "date": "2026-12-19",
+      "currency": "THB",
+      "amount": 2400000,
+      "settled": 6480000,
+      "rate": {
+        "n": "27",
+        "d": "10"
+      },
+      "payers": {
+        "Kabir": 6480000
+      },
+      "shares": {
+        "You": 1080000,
+        "Asha": 1080000,
+        "Kabir": 1080000,
+        "Meera": 1080000,
+        "Dev": 1080000,
+        "Tara": 1080000
+      },
+      "mode": "Equally",
+      "weights": {
+        "You": 1,
+        "Asha": 1,
+        "Kabir": 1,
+        "Meera": 1,
+        "Dev": 1,
+        "Tara": 1
+      },
+      "note": "",
+      "version": 1
+    },
+    {
+      "id": "van",
+      "title": "Airport van",
+      "category": "Transport",
+      "date": "2026-12-19",
+      "currency": "THB",
+      "amount": 180000,
+      "settled": 486000,
+      "rate": {
+        "n": "27",
+        "d": "10"
+      },
+      "payers": {
+        "You": 486000
+      },
+      "shares": {
+        "You": 81000,
+        "Asha": 81000,
+        "Kabir": 81000,
+        "Meera": 81000,
+        "Dev": 81000,
+        "Tara": 81000
+      },
+      "mode": "Equally",
+      "weights": {
+        "You": 1,
+        "Asha": 1,
+        "Kabir": 1,
+        "Meera": 1,
+        "Dev": 1,
+        "Tara": 1
+      },
+      "note": "",
+      "version": 1
+    },
+    {
+      "id": "boat",
+      "title": "Four islands boat",
+      "category": "Activities",
+      "date": "2026-12-20",
+      "currency": "THB",
+      "amount": 720000,
+      "settled": 1944000,
+      "rate": {
+        "n": "27",
+        "d": "10"
+      },
+      "payers": {
+        "Meera": 1944000
+      },
+      "shares": {
+        "You": 324000,
+        "Asha": 324000,
+        "Kabir": 324000,
+        "Meera": 324000,
+        "Dev": 324000,
+        "Tara": 324000
+      },
+      "mode": "Equally",
+      "weights": {
+        "You": 1,
+        "Asha": 1,
+        "Kabir": 1,
+        "Meera": 1,
+        "Dev": 1,
+        "Tara": 1
+      },
+      "note": "",
+      "version": 1
+    },
+    {
+      "id": "market",
+      "title": "Night market dinner",
+      "category": "Food",
+      "date": "2026-12-20",
+      "currency": "THB",
+      "amount": 240000,
+      "settled": 648000,
+      "rate": {
+        "n": "27",
+        "d": "10"
+      },
+      "payers": {
+        "You": 648000
+      },
+      "shares": {
+        "You": 129600,
+        "Asha": 129600,
+        "Kabir": 129600,
+        "Meera": 129600,
+        "Dev": 129600
+      },
+      "mode": "Equally",
+      "weights": {
+        "You": 1,
+        "Asha": 1,
+        "Kabir": 1,
+        "Meera": 1,
+        "Dev": 1
+      },
+      "note": "",
+      "version": 1
+    },
+    {
+      "id": "scoot",
+      "title": "Scooters, two days",
+      "category": "Transport",
+      "date": "2026-12-21",
+      "currency": "THB",
+      "amount": 200000,
+      "settled": 540000,
+      "rate": {
+        "n": "27",
+        "d": "10"
+      },
+      "payers": {
+        "Dev": 540000
+      },
+      "shares": {
+        "You": 135000,
+        "Kabir": 135000,
+        "Meera": 135000,
+        "Dev": 135000
+      },
+      "mode": "Equally",
+      "weights": {
+        "You": 1,
+        "Kabir": 1,
+        "Meera": 1,
+        "Dev": 1
+      },
+      "note": "",
+      "version": 1
+    },
+    {
+      "id": "climb",
+      "title": "Climbing at Railay",
+      "category": "Activities",
+      "date": "2026-12-22",
+      "currency": "THB",
+      "amount": 450000,
+      "settled": 1215000,
+      "rate": {
+        "n": "27",
+        "d": "10"
+      },
+      "payers": {
+        "Asha": 1215000
+      },
+      "shares": {
+        "You": 405000,
+        "Asha": 405000,
+        "Dev": 405000
+      },
+      "mode": "Equally",
+      "weights": {
+        "You": 1,
+        "Asha": 1,
+        "Dev": 1
+      },
+      "note": "",
+      "version": 1
+    },
+    {
+      "id": "groc",
+      "title": "Breakfast groceries",
+      "category": "Groceries",
+      "date": "2026-12-22",
+      "currency": "THB",
+      "amount": 100000,
+      "settled": 270000,
+      "rate": {
+        "n": "27",
+        "d": "10"
+      },
+      "payers": {
+        "Tara": 270000
+      },
+      "shares": {
+        "You": 45000,
+        "Asha": 45000,
+        "Kabir": 45000,
+        "Meera": 45000,
+        "Dev": 45000,
+        "Tara": 45000
+      },
+      "mode": "Equally",
+      "weights": {
+        "You": 1,
+        "Asha": 1,
+        "Kabir": 1,
+        "Meera": 1,
+        "Dev": 1,
+        "Tara": 1
+      },
+      "note": "",
+      "version": 1
+    },
+    {
+      "id": "pier",
+      "title": "Dinner by the pier",
+      "category": "Food",
+      "date": "2026-12-23",
+      "currency": "THB",
+      "amount": 500000,
+      "settled": 1350000,
+      "rate": {
+        "n": "27",
+        "d": "10"
+      },
+      "payers": {
+        "Kabir": 810000,
+        "Asha": 540000
+      },
+      "shares": {
+        "You": 270000,
+        "Asha": 270000,
+        "Kabir": 270000,
+        "Meera": 270000,
+        "Dev": 135000,
+        "Tara": 135000
+      },
+      "mode": "Percent",
+      "weights": {
+        "You": 20,
+        "Asha": 20,
+        "Kabir": 20,
+        "Meera": 20,
+        "Dev": 10,
+        "Tara": 10
+      },
+      "note": "",
+      "version": 1
+    },
+    {
+      "id": "kayak",
+      "title": "Kayaks for the morning",
+      "category": "Activities",
+      "date": "2026-12-24",
+      "currency": "THB",
+      "amount": 150000,
+      "settled": 405000,
+      "rate": {
+        "n": "27",
+        "d": "10"
+      },
+      "payers": {
+        "Dev": 405000
+      },
+      "shares": {
+        "You": 67500,
+        "Asha": 67500,
+        "Kabir": 67500,
+        "Meera": 67500,
+        "Dev": 67500,
+        "Tara": 67500
+      },
+      "mode": "Equally",
+      "weights": {
+        "You": 1,
+        "Asha": 1,
+        "Kabir": 1,
+        "Meera": 1,
+        "Dev": 1,
+        "Tara": 1
+      },
+      "note": "",
+      "version": 1
+    },
+    {
+      "id": "massage",
+      "title": "Massage for two",
+      "category": "Activities",
+      "date": "2026-12-24",
+      "currency": "THB",
+      "amount": 120000,
+      "settled": 324000,
+      "rate": {
+        "n": "27",
+        "d": "10"
+      },
+      "payers": {
+        "You": 324000
+      },
+      "shares": {
+        "You": 162000,
+        "Meera": 162000
+      },
+      "mode": "Equally",
+      "weights": {
+        "You": 1,
+        "Meera": 1
+      },
+      "note": "",
+      "version": 1
+    }
+  ],
+  "payments": [
+    {
+      "id": "past0",
+      "from": "Dev",
+      "to": "Asha",
+      "amount": 800000,
+      "date": "2026-12-21",
+      "method": "Cash",
+      "recordedBy": "You"
+    },
+    {
+      "id": "past1",
+      "from": "Tara",
+      "to": "Kabir",
+      "amount": 500000,
+      "date": "2026-12-22",
+      "method": "Cash",
+      "recordedBy": "You"
+    },
+    {
+      "id": "past2",
+      "from": "Meera",
+      "to": "You",
+      "amount": 374700,
+      "date": "2026-12-23",
+      "method": "UPI",
+      "recordedBy": "You"
+    }
+  ],
+  "closedMonths": []
+}

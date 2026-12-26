@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light;
+  --on-picture: #26332F;
+  --veil: 251,250,247;
+  --over-fill: rgba(255,255,255,.62);
+  --over-line: rgba(23,32,29,.42);
+  --add-fill: rgba(255,255,255,.82);
+  --add-line: rgba(23,32,29,.26);
+  --ground: #FBFAF7;
+  --sheet: #FBFAF7;
+  --sunken: #F2F0E9;
+  --hover: #F4F2EB;
+  --line: #DAD7CD;
+  --control: #868C85;
+  --ink: #17201D;
+  --text-2: #56605B;
+  --text-3: #646D67;
+  --button: #123F33;
+  --button-text: #FFFFFF;
+  --button-hover: #0B2E25;
+  --brass: #7A5C2C;
+  --positive: #1D6847;
+  --positive-tint: #E3EFE7;
+  --negative: #A03A26;
+  --negative-tint: #F7E6E1;
+  --focus: #2F62C8;
+  --scrim: rgba(18,28,24,.52);
+  --shadow: 0 30px 90px rgba(18,28,24,.28);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: Figtree, 'Helvetica Neue', Arial, sans-serif;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --on-picture: #EFEADF;
+  --veil: 12,24,23;
+  --over-fill: rgba(10,22,22,.55);
+  --over-line: rgba(244,237,224,.45);
+  --add-fill: rgba(10,22,22,.74);
+  --add-line: rgba(244,237,224,.34);
+  --ground: #0C1817;
+  --sheet: #111F1D;
+  --sunken: #091211;
+  --hover: #142422;
+  --line: #2B3936;
+  --control: #77827C;
+  --ink: #F4EDE0;
+  --text-2: #C3C6BD;
+  --text-3: #A2A9A1;
+  --button: #F4EDE0;
+  --button-text: #0C1817;
+  --button-hover: #FFFFFF;
+  --brass: #E0BF8F;
+  --positive: #93D3AA;
+  --positive-tint: #17342A;
+  --negative: #F2A48F;
+  --negative-tint: #3A211C;
+  --focus: #8FB6FF;
+  --scrim: rgba(3,8,8,.74);
+  --shadow: 0 30px 90px rgba(0,0,0,.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --on-picture: #EFEADF;
+    --veil: 12,24,23;
+    --over-fill: rgba(10,22,22,.55);
+    --over-line: rgba(244,237,224,.45);
+    --add-fill: rgba(10,22,22,.74);
+    --add-line: rgba(244,237,224,.34);
+    --ground: #0C1817;
+    --sheet: #111F1D;
+    --sunken: #091211;
+    --hover: #142422;
+    --line: #2B3936;
+    --control: #77827C;
+    --ink: #F4EDE0;
+    --text-2: #C3C6BD;
+    --text-3: #A2A9A1;
+    --button: #F4EDE0;
+    --button-text: #0C1817;
+    --button-hover: #FFFFFF;
+    --brass: #E0BF8F;
+    --positive: #93D3AA;
+    --positive-tint: #17342A;
+    --negative: #F2A48F;
+    --negative-tint: #3A211C;
+    --focus: #8FB6FF;
+    --scrim: rgba(3,8,8,.74);
+    --shadow: 0 30px 90px rgba(0,0,0,.6);
+  }
+}

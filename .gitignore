@@ -1,0 +1,9 @@
+.data/
+node_modules/
+test-results/
+
+.npm-cache/
+playwright-report/
+.env
+public/
+.vercel/

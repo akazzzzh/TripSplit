@@ -1,0 +1,162 @@
+[
+  {
+    "title": "Expense panel Equally, dark, 320px",
+    "status": "passed",
+    "observed": {
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Equally, light, 320px",
+    "status": "passed",
+    "observed": {
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Amounts, dark, 320px",
+    "status": "passed",
+    "observed": {
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Amounts, light, 320px",
+    "status": "passed",
+    "observed": {
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Percent, dark, 320px",
+    "status": "passed",
+    "observed": {
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Percent, light, 320px",
+    "status": "passed",
+    "observed": {
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Shares, dark, 320px",
+    "status": "passed",
+    "observed": {
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Shares, light, 320px",
+    "status": "passed",
+    "observed": {
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Equally, dark, 390px",
+    "status": "passed",
+    "observed": {
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Equally, light, 390px",
+    "status": "passed",
+    "observed": {
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Amounts, dark, 390px",
+    "status": "passed",
+    "observed": {
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Amounts, light, 390px",
+    "status": "passed",
+    "observed": {
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Percent, dark, 390px",
+    "status": "passed",
+    "observed": {
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Percent, light, 390px",
+    "status": "passed",
+    "observed": {
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Shares, dark, 390px",
+    "status": "passed",
+    "observed": {
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  },
+  {
+    "title": "Expense panel Shares, light, 390px",
+    "status": "passed",
+    "observed": {
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "keyboardToggle": "Space toggled Tara excluded (aria-checked=false), then included (aria-checked=true)"
+    }
+  }
+]

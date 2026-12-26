@@ -1,0 +1,12 @@
+.env
+.env.*
+.data
+node_modules
+public
+tests
+test-results
+playwright-report
+reference
+screens
+html
+qa

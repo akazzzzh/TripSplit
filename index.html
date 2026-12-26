@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0C1817" />
+    <meta
+      name="description"
+      content="Shared expenses, settled simply. Offline-first expenses for trips, homes and evenings."
+    />
+    <title>TripSplit — Shared expenses, settled simply</title>
+    <link rel="icon" href="/logo/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="/fonts/figtree-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/cormorant-garamond-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/app/styles.css?v=4" />
+    <script type="module" src="/app/app.mjs?v=4"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="app"></div>
+    <div id="overlay"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript
+      >TripSplit needs JavaScript to calculate and save your shared
+      expenses.</noscript
+    >
+  </body>
+</html>

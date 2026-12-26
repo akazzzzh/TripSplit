@@ -1,0 +1,2 @@
+﻿import {test,expect} from '@playwright/test';
+test('Guest onboarding remains completed when revisiting',async({page})=>{await page.goto('/');await page.getByRole('button',{name:'Try without an account'}).click();await page.locator('#onboarding-name').fill('First user');await page.locator('#onboarding-name-form button').click();await page.getByRole('button',{name:'Skip tour',exact:true}).click();await page.reload();await expect(page.locator('.sidebar')).toContainText('First user');await expect(page.locator('.onboarding-name,.tour-card')).toHaveCount(0);});

@@ -1,0 +1,37 @@
+
+> tripsplit@1.0.0 test
+> node --test tests/*.test.mjs
+
+✔ Server persists valid changes, ignores duplicate IDs, and detects conflicting versions (361.435ms)
+✔ Summary privacy is enforced on the server, options honoured, old links revoked (151.8019ms)
+✔ Invite claim takes over history; guests cannot delete groups or record another person’s payment (155.8386ms)
+✔ Overpayments, broken totals, invalid rates, and unrelated visitors are rejected (86.8311ms)
+✔ Closed month records cannot be silently edited (35.5399ms)
+✔ Private files and cross-site writes are blocked; summary pages are noindex (42.5318ms)
+✔ Configured exchange rates use rational values; absent email provider fails honestly (33.467ms)
+✔ Krabi: exact six balances, paid, shares, total, and reference payment plan (28.0607ms)
+✔ ₹100 split three ways is 33.34, 33.33, 33.33 (2.2064ms)
+✔ 1,000 deterministic randomized zero-sum groups clear; exact is never worse than greedy (394.1002ms)
+✔ Exact solver identifies disjoint zero-sum subsets and uses greedy above 14 (3.5983ms)
+✔ Randomized splits conserve every smallest unit (120.9164ms)
+✔ Currency decimals, Indian/international grouping, true minus and rational conversion (6.8077ms)
+✔ Invalid amount and percent splits are blocked (3.97ms)
+✔ Live parser handles all requested examples and exclusions (13.9435ms)
+✔ Picture keywords, precedence, fallback, and manual lock (11.7221ms)
+✔ Sample home and evening balances match designs; all sample groups validate (6.9267ms)
+✔ Partial payment leaves the rest, full payment clears, undo restores (2.6446ms)
+✔ Zero-weight people get no remainder and unsafe rates are rejected (1.8649ms)
+✔ Ambiguous first names require a payer choice (4.1374ms)
+✔ UPI links encode payee, exact decimal amount, currency and note (2.9961ms)
+✔ New expense defaults equal, amount-only is ready, payer gets 480 and others owe 120 (143.6033ms)
+✔ All split modes preserve their input and exact validation; Shares starts at one (16.3094ms)
+✔ People Enter normalization and trailing comma parsing (9.7444ms)
+✔ Autocomplete excludes selected names and appends the selected suggestion (1.8546ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1698.7066

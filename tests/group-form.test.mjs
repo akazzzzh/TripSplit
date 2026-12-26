@@ -1,0 +1,3 @@
+﻿import test from 'node:test';import assert from 'node:assert/strict';import {parsePeople,finishPerson,suggestPeople,acceptPerson} from '../app/group-form.mjs';
+test('People Enter normalization and trailing comma parsing',()=>{assert.equal(finishPerson(' Asha '),'Asha, ');assert.equal(finishPerson('Asha, ,'),'Asha, ');assert.deepEqual(parsePeople(' Asha, Kabir, , '),['Asha','Kabir']);assert.equal(finishPerson(' , '),'');});
+test('Autocomplete excludes selected names and appends the selected suggestion',()=>{assert.deepEqual(suggestPeople('Asha, ka',['You','Asha','Kabir','Meera']),['Kabir']);assert.equal(acceptPerson('Asha, ka','Kabir'),'Asha, Kabir, ');});

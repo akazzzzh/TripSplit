@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/vercel-build.mjs",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.mjs": { "includeFiles": "index.html", "maxDuration": 60 }
+  },
+  "routes": [
+    { "src": "/sw.js", "headers": { "Cache-Control": "no-cache" }, "continue": true },
+    { "src": "/app/.*", "headers": { "Cache-Control": "no-cache" }, "continue": true },
+    { "src": "/api/(.*)", "dest": "/api/index.mjs" },
+    { "src": "/(?:s|summary|join|invite)(?:/.*)?", "dest": "/api/index.mjs" },
+    { "handle": "filesystem" },
+    { "src": "/.*", "dest": "/api/index.mjs" }
+  ]
+}
