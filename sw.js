@@ -1,4 +1,4 @@
-﻿const CACHE = "tripsplit-v19";
+﻿const CACHE = "tripsplit-v20";
 const CORE = [
   "/",
   "/tokens.css",

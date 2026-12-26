@@ -40,10 +40,20 @@ async function prepare(frame) {
     return;
   frame.dataset.loading = "true";
   try {
-    const config = await (configPromise ||= fetch("/api/auth/config").then(
-      (r) => r.json(),
-    ));
-    if (!config.googleEnabled) throw Error("Google sign-in is not configured.");
+    delete frame.dataset.error;
+    const config = await (configPromise ||= fetch("/api/auth/config", {
+      cache: "no-store", signal: AbortSignal.timeout(10000),
+    }).then(async (response) => {
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error || "Sign-in configuration is temporarily unavailable. Please retry.");
+      if (!result.googleEnabled || typeof result.googleClientId !== "string" || !result.googleClientId.trim())
+        throw Error("Google sign-in is not configured on this deployment.");
+      return result;
+    }).catch((error) => {
+      // Never keep a failed response for the lifetime of an open sign-in page.
+      configPromise = null;
+      throw error;
+    }));
     await sdk();
     if (!frame.isConnected) return;
     if (!initialized) {
@@ -114,9 +124,9 @@ document.addEventListener(
     const frame = anchor.closest(".google-signin-frame");
     if (frame.dataset.busy === "true") return;
     if (frame.dataset.ready !== "true") {
-      toast(frame.dataset.error || "Google sign-in is loading. Please try again in a moment.");
+      toast(frame.dataset.error ? "Refreshing Google sign-in settings?" : "Google sign-in is loading. Please try again in a moment.");
       delete frame.dataset.error;
-      prepare(frame);
+      prepare(frame).then(() => { if (frame.dataset.error) toast(frame.dataset.error); });
       return;
     }
 

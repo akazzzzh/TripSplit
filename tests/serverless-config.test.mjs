@@ -68,3 +68,12 @@ test("Invalid cloud environment cannot crash Vercel import or the public Google 
   });
   assert.match(stdout, /cold-start config handled/);
 });
+
+test("New Supabase secret keys use apikey without an invalid JWT Authorization header", async () => {
+  const persistence=createPersistence({env:{SUPABASE_URL:"https://project.supabase.co",SUPABASE_SERVICE_ROLE_KEY:"sb_secret_test-only"},fetchImpl:async (url,options)=>{
+    assert.equal(options.headers.apikey,"sb_secret_test-only");
+    assert.equal(options.headers.Authorization,undefined);
+    return Response.json([]);
+  }});
+  await persistence.load();
+});

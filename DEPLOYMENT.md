@@ -82,3 +82,5 @@ If the homepage works but APIs return JSON 503, the request is reaching the Node
 | `CLOUD_DATABASE_CONFLICT` | Retry the mutation against the latest committed state. |
 
 An empty table is supported: the first successful bootstrap creates the main row with a valid snapshot and revision. Missing tables and invalid credentials return controlled errors rather than falling back to local or empty data. No production secret or upstream response body is returned to clients.
+
+The `SUPABASE_SERVICE_ROLE_KEY` variable accepts either the legacy service_role JWT or a new `sb_secret_...` server key. Legacy keys are sent in both `apikey` and bearer headers; new secret keys are sent only in `apikey`, since they are not JWTs. Use a key from the same Supabase project as `SUPABASE_URL`. Anonymous/publishable keys are insufficient for this private snapshot table. See https://supabase.com/docs/guides/getting-started/api-keys.

@@ -29,7 +29,8 @@ export function createPersistence({ root = process.cwd(), env = process.env, fet
   }
   const headers = cloud ? {
     apikey: serviceKey,
-    Authorization: `Bearer ${serviceKey}`,
+    // New sb_secret_ keys authenticate through apikey; they are not JWTs.
+    ...(!serviceKey.startsWith("sb_secret_") ? { Authorization: `Bearer ${serviceKey}` } : {}),
     "Content-Type": "application/json",
   } : {};
   async function request(url, options = {}) {
